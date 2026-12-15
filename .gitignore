@@ -1,0 +1,25 @@
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+**/.venv/
+**/__pycache__/
+**/*.py[cod]
+**/.pytest_cache/
+
+# Node.js
+**/node_modules/
+**/build/
+**/dist/
+**/coverage/
+
+# IDE
+**/.idea/
+
+# Database backups
+*.dump
+
+# Logs
+*.log
