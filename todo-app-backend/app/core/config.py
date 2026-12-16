@@ -3,6 +3,9 @@ from dataclasses import dataclass
 
 @dataclass(frozen=True)
 class Settings:
+    redis_url: str
+    cache_ttl_seconds: int
+    cache_tasks_key: str
     DATABASE_URL: str
     cors_allowed_origins: list[str]
 
@@ -12,6 +15,12 @@ def get_settings() -> Settings:
             "DATABASE_URL",
             "postgresql+psycopg://postgres:admin@127.0.0.1:5432/postgres"
         ),
+        redis_url=os.getenv(
+            "REDIS_URL",
+            "redis://127.0.0.1:6379"
+        ),
+        cache_ttl_seconds=3600,
+        cache_tasks_key="cache:tasks_list",
         cors_allowed_origins=os.getenv(
             "CORS_ALLOWED_ORIGINS",
             "http://localhost:3000"
