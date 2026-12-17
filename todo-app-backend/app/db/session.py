@@ -9,7 +9,7 @@ engine = create_engine(
 )
 SessionLocal = sessionmaker(
     bind=engine,
-    autocommit=False,
+    autoflush=False,
     expire_on_commit=False,
 )
 

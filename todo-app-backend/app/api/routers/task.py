@@ -1,6 +1,4 @@
 from fastapi import APIRouter, status, Depends, HTTPException
-from sqlalchemy import exc
-
 from app.api.dependencies import get_task_service
 from app.schemas.task import TaskCreateSchema, TaskUpdateSchema, TaskSchema
 from app.services.task import TaskService, TaskNotFound
@@ -28,11 +26,11 @@ def update_task(
 ) -> TaskSchema:
     try:
         return task_service.update_task(task_id=task_id, task_update=payload)
-    except TaskNotFound:
+    except TaskNotFound as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc)
-        )
+        ) from exc
 
 @router.delete("/{task_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_task(
@@ -41,8 +39,8 @@ def delete_task(
 ) -> None:
     try:
         return task_service.delete_task(task_id=task_id)
-    except TaskNotFound:
+    except TaskNotFound as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc)
-        )
+        ) from exc

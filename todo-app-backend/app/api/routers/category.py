@@ -1,5 +1,4 @@
 from fastapi import APIRouter, status, Depends, HTTPException
-from sqlalchemy import exc
 from app.api.dependencies import get_category_service
 from app.schemas.category import CategorySchema, CategoryCreateSchema, CategoryUpdateSchema
 from app.services.category import CategoryService, CategoryNotFound
@@ -27,11 +26,11 @@ def update_category(
 ) -> CategorySchema:
     try:
         return category_service.update_category(category_id=category_id, category_update=payload)
-    except CategoryNotFound:
+    except CategoryNotFound as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc)
-        )
+        ) from exc
 
 @router.delete("/{category_id}", status_code=status.HTTP_204_NO_CONTENT)
 def delete_category(
@@ -40,8 +39,8 @@ def delete_category(
 ) -> None:
     try:
         return category_service.delete_category(category_id=category_id)
-    except CategoryNotFound:
+    except CategoryNotFound as exc:
         raise HTTPException(
             status_code=status.HTTP_404_NOT_FOUND,
             detail=str(exc)
-        )
+        ) from exc

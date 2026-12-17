@@ -14,10 +14,7 @@ class Settings:
 @lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings(
-        database_url=os.getenv(
-            "DATABASE_URL",
-            "postgresql+psycopg://postgres:admin@127.0.0.1:5432/postgres"
-        ),
+        database_url=os.environ["DATABASE_URL"],
         redis_url=os.getenv(
             "REDIS_URL",
             "redis://127.0.0.1:6379"
