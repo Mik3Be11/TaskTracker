@@ -1,4 +1,14 @@
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated
+from pydantic import BaseModel, ConfigDict, StringConstraints
+
+CategoryName = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=200,
+    ),
+]
 
 class CategorySchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -6,7 +16,7 @@ class CategorySchema(BaseModel):
     name: str
 
 class CategoryCreateSchema(BaseModel):
-    name: str
+    name: CategoryName
 
 class CategoryUpdateSchema(BaseModel):
-    name: str | None = None
+    name: CategoryName | None = None

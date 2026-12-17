@@ -1,4 +1,15 @@
-from pydantic import BaseModel, ConfigDict
+from typing import Annotated
+
+from pydantic import BaseModel, ConfigDict, StringConstraints
+
+TaskTitle = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=200,
+    ),
+]
 
 class TaskSchema(BaseModel):
     model_config = ConfigDict(from_attributes=True)
@@ -7,8 +18,8 @@ class TaskSchema(BaseModel):
     completed: bool
 
 class TaskCreateSchema(BaseModel):
-    title: str
+    title: TaskTitle
 
 class TaskUpdateSchema(BaseModel):
-    title: str | None = None
+    title: TaskTitle | None = None
     completed: bool | None = None

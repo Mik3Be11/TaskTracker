@@ -28,7 +28,6 @@ services:
       - "8080:8080"
     volumes:
       - ./todo-app-backend:/app
-      - /app/.venv
 
   frontend:
     build: ./todo-app-frontend

@@ -1,5 +1,6 @@
 import os
 from dataclasses import dataclass
+from functools import lru_cache
 
 @dataclass(frozen=True)
 class Settings:
@@ -7,12 +8,13 @@ class Settings:
     cache_ttl_seconds: int
     cache_tasks_key: str
     cache_categories_key: str
-    DATABASE_URL: str
+    database_url: str
     cors_allowed_origins: list[str]
 
+@lru_cache(maxsize=1)
 def get_settings() -> Settings:
     return Settings(
-        DATABASE_URL=os.getenv(
+        database_url=os.getenv(
             "DATABASE_URL",
             "postgresql+psycopg://postgres:admin@127.0.0.1:5432/postgres"
         ),

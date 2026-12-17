@@ -1,10 +1,7 @@
 from sqlalchemy.orm import Session
 from app.cache.redis_cache import RedisCacheBackend
-from app.core.config import get_settings
 from app.repositories.category import CategoryRepository
 from app.schemas.category import CategorySchema, CategoryUpdateSchema, CategoryCreateSchema
-
-settings = get_settings()
 
 class CategoryNotFound(Exception):
     """Категория не найдена"""
@@ -13,25 +10,24 @@ class CategoryService:
     def __init__(
             self,
             db: Session,
-            cache_redis_url: str
+            cache: RedisCacheBackend,
+            cache_key: str,
     ) -> None:
         self.db = db
         self.category_repository = CategoryRepository(db)
-        self.cache = RedisCacheBackend(
-            cache_redis_url,
-            settings.cache_ttl_seconds
-        )
+        self.cache = cache
+        self.cache_key = cache_key
 
     def list_categories(
             self
     ) -> list[CategorySchema]:
-        cached_categories = self.cache.get(settings.cache_categories_key)
+        cached_categories = self.cache.get(self.cache_key)
         if cached_categories is not None:
             return [CategorySchema.model_validate(category) for category in cached_categories]
         category_orm = self.category_repository.get_categories_all()
         category_read = [CategorySchema.model_validate(category) for category in category_orm]
         categories_for_cache = [category.model_dump(mode="json") for category in category_read]
-        self.cache.set(settings.cache_categories_key, categories_for_cache)
+        self.cache.set(self.cache_key, categories_for_cache)
         return category_read
 
     def create_category(
@@ -40,7 +36,7 @@ class CategoryService:
     ) -> CategorySchema:
         category_orm = self.category_repository.create_category(name=category_create.name)
         self.db.commit()
-        self.cache.delete(settings.cache_categories_key)
+        self.cache.delete(self.cache_key)
         return CategorySchema.model_validate(category_orm)
 
     def update_category(
@@ -54,7 +50,7 @@ class CategoryService:
         if category_update.name is not None:
             category_for_update.name = category_update.name
         self.db.commit()
-        self.cache.delete(settings.cache_categories_key)
+        self.cache.delete(self.cache_key)
         return CategorySchema.model_validate(category_for_update)
 
     def delete_category(
@@ -66,4 +62,4 @@ class CategoryService:
             raise CategoryNotFound(f"Категория с id {category_id} не найдена")
         self.category_repository.delete_category(category_for_delete)
         self.db.commit()
-        self.cache.delete(settings.cache_categories_key)
+        self.cache.delete(self.cache_key)
