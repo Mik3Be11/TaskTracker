@@ -6,6 +6,7 @@ class Settings:
     redis_url: str
     cache_ttl_seconds: int
     cache_tasks_key: str
+    cache_categories_key: str
     DATABASE_URL: str
     cors_allowed_origins: list[str]
 
@@ -21,6 +22,7 @@ def get_settings() -> Settings:
         ),
         cache_ttl_seconds=3600,
         cache_tasks_key="cache:tasks_list",
+        cache_categories_key="cache:categories_key",
         cors_allowed_origins=os.getenv(
             "CORS_ALLOWED_ORIGINS",
             "http://localhost:3000"

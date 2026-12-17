@@ -38,9 +38,9 @@ class TaskService:
             self,
             task_create: TaskCreateSchema
     ) -> TaskSchema:
-        self.cache.delete(self.cache_tasks_key)
         task_orm = self.task_repository.create_task(title=task_create.title)
         self.db.commit()
+        self.cache.delete(self.cache_tasks_key)
         return TaskSchema.model_validate(task_orm)
 
     def update_task(
@@ -48,7 +48,6 @@ class TaskService:
             task_id: str,
             task_update: TaskUpdateSchema
     ) -> TaskSchema:
-        self.cache.delete(self.cache_tasks_key)
         task_for_update = self.task_repository.get_task_by_id(task_id=task_id)
         if not task_for_update:
             raise TaskNotFound(f"Задача с id {task_id} не найдена")
@@ -57,6 +56,7 @@ class TaskService:
         if task_update.completed is not None:
             task_for_update.completed = task_update.completed
         self.db.commit()
+        self.cache.delete(self.cache_tasks_key)
         return TaskSchema.model_validate(task_for_update)
 
     def delete_task(
@@ -69,3 +69,4 @@ class TaskService:
             raise TaskNotFound(f"Задача с id {task_id} не найдена")
         self.task_repository.delete_task(task_for_delete)
         self.db.commit()
+        self.cache.delete(self.cache_tasks_key)

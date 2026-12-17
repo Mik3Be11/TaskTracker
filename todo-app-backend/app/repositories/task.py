@@ -9,7 +9,7 @@ class TaskRepository:
     def get_tasks_all(self) -> list[TaskORM]:
         return self.db.scalars(select(TaskORM)).all()
 
-    def get_task_by_id(self, task_id: str) -> TaskORM:
+    def get_task_by_id(self, task_id: str) -> TaskORM | None:
         return self.db.get(TaskORM, task_id)
 
     def create_task(self, title: str) -> TaskORM:
@@ -17,5 +17,5 @@ class TaskRepository:
         self.db.add(new_task)
         return new_task
 
-    def delete_task(self, TaskORM) -> None:
-        self.db.delete(TaskORM)
+    def delete_task(self, task: TaskORM) -> None:
+        self.db.delete(task)
