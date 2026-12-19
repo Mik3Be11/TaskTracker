@@ -41,6 +41,7 @@ class RedisCacheBackend:
             return json.loads(value)
         except json.JSONDecodeError:
             logger.exception("Invalid JSON in Redis cache")
+            self.delete(key)
             return None
 
     def delete(self, key: str) -> None:
