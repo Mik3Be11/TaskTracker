@@ -1,6 +1,5 @@
 from typing import Annotated
 from pydantic import BaseModel, ConfigDict, StringConstraints, model_validator
-from pydantic.v1.class_validators import ValidatorListDict
 
 CategoryName = Annotated[
     str,
