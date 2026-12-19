@@ -2,6 +2,10 @@ from sqlalchemy.orm import Session
 from app.cache.redis_cache import RedisCacheBackend
 from app.repositories.category import CategoryRepository
 from app.schemas.category import CategorySchema, CategoryUpdateSchema, CategoryCreateSchema
+import logging
+from pydantic import ValidationError
+
+logger = logging.getLogger(__name__)
 
 class CategoryNotFound(Exception):
     """Категория не найдена"""
@@ -22,8 +26,17 @@ class CategoryService:
             self
     ) -> list[CategorySchema]:
         cached_categories = self.cache.get(self.cache_key)
-        if cached_categories is not None:
-            return [CategorySchema.model_validate(category) for category in cached_categories]
+        if isinstance(cached_categories, list):
+            try:
+                return [
+                    CategorySchema.model_validate(category) for category in cached_categories
+                ]
+            except ValidationError:
+                logger.error("Invalid category data in Redis cache")
+                self.cache.delete(self.cache_key)
+        elif cached_categories is not None:
+            logger.error("Invalid category structure: expected list")
+            self.cache.delete(self.cache_key)
         category_orm = self.category_repository.get_categories_all()
         category_read = [CategorySchema.model_validate(category) for category in category_orm]
         categories_for_cache = [category.model_dump(mode="json") for category in category_read]

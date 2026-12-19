@@ -38,11 +38,19 @@ class RedisCacheBackend:
         if value is None:
             return None
         try:
-            return json.loads(value)
+            cache_value = json.loads(value)
         except json.JSONDecodeError:
             logger.exception("Invalid JSON in Redis cache")
             self.delete(key)
             return None
+        if not isinstance(cache_value, (dict, list)):
+            logger.error(
+                "Unexpected JSON value type in Redis cache: $s",
+                type(cache_value).__name__,
+            )
+            self.delete(key)
+            return None
+        return cache_value
 
     def delete(self, key: str) -> None:
         try:

@@ -2,6 +2,10 @@ from sqlalchemy.orm import Session
 from app.cache.redis_cache import RedisCacheBackend
 from app.repositories.task import TaskRepository
 from app.schemas.task import TaskCreateSchema, TaskUpdateSchema, TaskSchema
+import logging
+from pydantic import ValidationError
+
+logger = logging.getLogger(__name__)
 
 class TaskNotFound(Exception):
     """Задача не найдена"""
@@ -22,8 +26,17 @@ class TaskService:
             self
     ) -> list[TaskSchema]:
         cached_tasks = self.cache.get(self.cache_key)
-        if cached_tasks is not None:
-            return [TaskSchema.model_validate(task) for task in cached_tasks]
+        if isinstance(cached_tasks, list):
+            try:
+                return [
+                    TaskSchema.model_validate(task) for task in cached_tasks
+                ]
+            except ValidationError:
+                logger.exception("Invalid task data in Redis cache")
+                self.cache.delete(self.cache_key)
+        elif cached_tasks is not None:
+            logger.error("Invalid task cache structure: expected list")
+            self.cache.delete(self.cache_key)
         tasks_orm = self.task_repository.get_tasks_all()
         task_read = [TaskSchema.model_validate(task) for task in tasks_orm]
         tasks_for_cache = [task.model_dump(mode="json") for task in task_read]
