@@ -37,7 +37,6 @@ class InvitationService:
             self,
             workspace_id: str,
             user_id: str,
-            inviter_role: str,
             invited_role: str,
     ) -> InvitationCreateResponse:
         workspace = self.invitation_repository.get_workspace(
@@ -118,7 +117,6 @@ class InvitationService:
             invitation_id: str,
             workspace_id: str,
             user_id: str,
-            user_role: str,
     ) -> None:
         try:
             invitation = self.invitation_repository.get_by_id(

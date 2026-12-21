@@ -2,7 +2,6 @@ from fastapi import APIRouter, Depends, HTTPException, status
 
 from app.api.dependencies import (
     get_current_user,
-    get_current_workspace,
     get_invitation_service,
     require_workspace_manager,
 )
@@ -47,7 +46,6 @@ def create_invitation(
         return invitation_service.create_invitation(
             workspace_id=current_membership.workspace_id,
             user_id=current_membership.user_id,
-            inviter_role=current_membership.role,
             invited_role=payload.role,
         )
     except InvitationPermissionDenied as exc:
@@ -92,7 +90,6 @@ def revoke_invitation(
             invitation_id=invitation_id,
             workspace_id=current_membership.workspace_id,
             user_id=current_membership.user_id,
-            user_role=current_membership.role,
         )
     except InvitationNotFound as exc:
         raise HTTPException(
