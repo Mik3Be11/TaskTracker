@@ -1,11 +1,28 @@
 import json
 import logging
+import os
 
 from redis import Redis
 from upstash_redis import Redis as UpstashRedis
 
 
 logger = logging.getLogger(__name__)
+
+
+class _DisabledRedis:
+    """No-op cache client for deployments without a configured Redis service."""
+
+    def get(self, key: str):
+        return None
+
+    def set(self, key: str, value: str, ex: int | None = None) -> bool:
+        return True
+
+    def delete(self, key: str) -> int:
+        return 0
+
+    def ping(self) -> bool:
+        return False
 
 
 class RedisCacheBackend:
@@ -29,6 +46,9 @@ class RedisCacheBackend:
                 token=upstash_rest_token,
                 allow_telemetry=False,
             )
+        elif os.getenv("VERCEL") == "1" and not os.getenv("REDIS_URL"):
+            # Redis is optional. Do not try localhost from a serverless runtime.
+            self.redis = _DisabledRedis()
         else:
             self.redis = Redis.from_url(
                 redis_url,
