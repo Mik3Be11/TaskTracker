@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useState } from 'react';
 
 import { api } from '../api/client';
 import { useApp } from '../context/AppContext';
+import Icon from './Icon';
 
 import './TasksPage.css';
 
@@ -28,6 +29,12 @@ const EMPTY_FILTERS = {
   due_before: '',
 };
 
+const EMPTY_SUMMARY = {
+  total: 0,
+  active: 0,
+  completed: 0,
+};
+
 
 function getErrorText(error) {
   const detail = error.response?.data?.detail;
@@ -49,7 +56,23 @@ function formatDate(value) {
     return null;
   }
 
-  return new Date(`${value}T00:00:00`).toLocaleDateString('ru-RU');
+  return new Date(`${value}T00:00:00`).toLocaleDateString('ru-RU', {
+    day: 'numeric',
+    month: 'short',
+  });
+}
+
+
+function isOverdue(task) {
+  if (!task.due_date || task.completed) {
+    return false;
+  }
+
+  const due = new Date(`${task.due_date}T00:00:00`);
+  const today = new Date();
+  today.setHours(0, 0, 0, 0);
+
+  return due < today;
 }
 
 
@@ -61,20 +84,21 @@ function TasksPage() {
   } = useApp();
 
   const role = currentWorkspace?.role;
-
   const canManageTasks = role === 'owner' || role === 'manager';
   const isMember = role === 'member';
-
 
   const [tasks, setTasks] = useState([]);
   const [categories, setCategories] = useState([]);
   const [members, setMembers] = useState([]);
+  const [summary, setSummary] = useState(EMPTY_SUMMARY);
 
   const [form, setForm] = useState(EMPTY_FORM);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [appliedFilters, setAppliedFilters] = useState(EMPTY_FILTERS);
 
   const [editingTaskId, setEditingTaskId] = useState(null);
+  const [formOpen, setFormOpen] = useState(false);
+  const [filtersOpen, setFiltersOpen] = useState(false);
 
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
@@ -86,30 +110,27 @@ function TasksPage() {
 
 
   const categoryMap = useMemo(
-    () => new Map(
-      categories.map((category) => [category.id, category.name])
-    ),
+    () => new Map(categories.map((category) => [category.id, category.name])),
     [categories]
   );
 
   const memberMap = useMemo(
-    () => new Map(
-      members.map((member) => [member.user_id, member.display_name])
-    ),
+    () => new Map(members.map((member) => [member.user_id, member.display_name])),
     [members]
   );
 
-
-  const completedCount = tasks.filter(
-    (task) => task.completed
-  ).length;
-
-  const activeCount = tasks.length - completedCount;
+  const activeFilterCount = useMemo(
+    () => Object.entries(appliedFilters).filter(
+      ([key, value]) => key !== 'search' && value !== ''
+    ).length,
+    [appliedFilters]
+  );
 
 
   const resetForm = () => {
     setForm({ ...EMPTY_FORM });
     setEditingTaskId(null);
+    setFormOpen(false);
   };
 
 
@@ -160,10 +181,7 @@ function TasksPage() {
         params: buildQueryParams(filterValues),
       });
 
-      const result = Array.isArray(response.data)
-        ? response.data
-        : [];
-
+      const result = Array.isArray(response.data) ? response.data : [];
       setTasks(result);
       setHasMore(result.length === PAGE_SIZE);
     } catch (requestError) {
@@ -176,6 +194,16 @@ function TasksPage() {
   }, [appliedFilters, buildQueryParams]);
 
 
+  const loadSummary = useCallback(async () => {
+    try {
+      const response = await api.get('/tasks/summary');
+      setSummary(response.data || EMPTY_SUMMARY);
+    } catch (requestError) {
+      setError(getErrorText(requestError));
+    }
+  }, []);
+
+
   const loadReferenceData = useCallback(async () => {
     try {
       const [categoriesResponse, membersResponse] = await Promise.all([
@@ -184,15 +212,11 @@ function TasksPage() {
       ]);
 
       setCategories(
-        Array.isArray(categoriesResponse.data)
-          ? categoriesResponse.data
-          : []
+        Array.isArray(categoriesResponse.data) ? categoriesResponse.data : []
       );
 
       setMembers(
-        Array.isArray(membersResponse.data)
-          ? membersResponse.data
-          : []
+        Array.isArray(membersResponse.data) ? membersResponse.data : []
       );
     } catch (requestError) {
       setError(getErrorText(requestError));
@@ -204,16 +228,21 @@ function TasksPage() {
     setTasks([]);
     setCategories([]);
     setMembers([]);
-    resetForm();
-
+    setSummary(EMPTY_SUMMARY);
     setFilters({ ...EMPTY_FILTERS });
     setAppliedFilters({ ...EMPTY_FILTERS });
-
+    setForm({ ...EMPTY_FORM });
+    setEditingTaskId(null);
+    setFormOpen(false);
+    setFiltersOpen(false);
     setMessage('');
     setError('');
 
-    loadReferenceData();
-  }, [currentWorkspaceId, loadReferenceData]);
+    if (currentWorkspaceId) {
+      loadReferenceData();
+      loadSummary();
+    }
+  }, [currentWorkspaceId, loadReferenceData, loadSummary]);
 
 
   useEffect(() => {
@@ -246,13 +275,23 @@ function TasksPage() {
   const handleFilterSubmit = (event) => {
     event.preventDefault();
     setAppliedFilters({ ...filters });
-    resetForm();
   };
 
 
   const handleFilterReset = () => {
     setFilters({ ...EMPTY_FILTERS });
     setAppliedFilters({ ...EMPTY_FILTERS });
+  };
+
+
+  const openCreateForm = () => {
+    setForm({ ...EMPTY_FORM });
+    setEditingTaskId(null);
+    setFormOpen(true);
+    setMessage('');
+    setError('');
+
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
 
@@ -268,13 +307,19 @@ function TasksPage() {
     });
 
     setEditingTaskId(task.id);
+    setFormOpen(true);
     setMessage('');
     setError('');
 
-    window.scrollTo({
-      top: 0,
-      behavior: 'smooth',
-    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+
+  const refreshTaskData = async () => {
+    await Promise.all([
+      loadTasks(appliedFilters),
+      loadSummary(),
+    ]);
   };
 
 
@@ -308,14 +353,14 @@ function TasksPage() {
     try {
       if (editingTaskId) {
         await api.patch(`/tasks/${editingTaskId}`, payload);
-        setMessage('Задача обновлена');
+        setMessage('Изменения сохранены');
       } else {
         await api.post('/tasks', payload);
-        setMessage('Задача создана');
+        setMessage('Задача добавлена');
       }
 
       resetForm();
-      await loadTasks(appliedFilters);
+      await refreshTaskData();
     } catch (requestError) {
       setError(getErrorText(requestError));
     } finally {
@@ -333,7 +378,7 @@ function TasksPage() {
         completed: !task.completed,
       });
 
-      await loadTasks(appliedFilters);
+      await refreshTaskData();
     } catch (requestError) {
       setError(getErrorText(requestError));
     }
@@ -341,9 +386,7 @@ function TasksPage() {
 
 
   const handleDelete = async (task) => {
-    const confirmed = window.confirm(
-      `Удалить задачу «${task.title}»?`
-    );
+    const confirmed = window.confirm(`Удалить задачу «${task.title}»?`);
 
     if (!confirmed) {
       return;
@@ -360,8 +403,7 @@ function TasksPage() {
       }
 
       setMessage('Задача удалена');
-
-      await loadTasks(appliedFilters);
+      await refreshTaskData();
     } catch (requestError) {
       setError(getErrorText(requestError));
     }
@@ -373,15 +415,10 @@ function TasksPage() {
 
     try {
       const response = await api.get('/tasks', {
-        params: buildQueryParams(
-          appliedFilters,
-          tasks.length
-        ),
+        params: buildQueryParams(appliedFilters, tasks.length),
       });
 
-      const nextTasks = Array.isArray(response.data)
-        ? response.data
-        : [];
+      const nextTasks = Array.isArray(response.data) ? response.data : [];
 
       setTasks((previous) => [...previous, ...nextTasks]);
       setHasMore(nextTasks.length === PAGE_SIZE);
@@ -393,16 +430,13 @@ function TasksPage() {
   };
 
 
-  const canDeleteTask = (task) => {
-    return canManageTasks ||
-      (isMember && task.created_by_id === user?.id);
-  };
+  const canDeleteTask = (task) => (
+    canManageTasks || (isMember && task.created_by_id === user?.id)
+  );
 
-
-  const canToggleTask = (task) => {
-    return canManageTasks ||
-      (isMember && task.assignee_id === user?.id);
-  };
+  const canToggleTask = (task) => (
+    canManageTasks || (isMember && task.assignee_id === user?.id)
+  );
 
 
   if (!currentWorkspace) {
@@ -413,472 +447,389 @@ function TasksPage() {
   return (
     <div className="tasks-page">
       <section className="tasks-overview">
-        <div>
-          <p className="eyebrow">WORKSPACE</p>
+        <div className="task-overview-copy">
+          <p className="eyebrow">ПЛАН И ФОКУС</p>
           <h1>Задачи</h1>
           <p className="page-description">
-            Управляйте работой и следите за прогрессом команды.
+            Держите в поле зрения главное и двигайте работу вперёд.
           </p>
         </div>
 
-        <div className="task-statistics">
-          <div className="task-stat">
-            <span>Всего</span>
-            <strong>{tasks.length}</strong>
+        <div className="task-overview-actions">
+          <div className="task-statistics" aria-label="Сводка задач">
+            <div className="task-stat">
+              <span>Всего</span>
+              <strong>{summary.total}</strong>
+            </div>
+            <div className="task-stat">
+              <span>В работе</span>
+              <strong>{summary.active}</strong>
+            </div>
+            <div className="task-stat completed-stat">
+              <span>Готово</span>
+              <strong>{summary.completed}</strong>
+            </div>
           </div>
 
-          <div className="task-stat">
-            <span>В работе</span>
-            <strong>{activeCount}</strong>
-          </div>
-
-          <div className="task-stat">
-            <span>Выполнено</span>
-            <strong>{completedCount}</strong>
-          </div>
+          <button
+            className="action-button primary"
+            type="button"
+            onClick={openCreateForm}
+          >
+            <Icon name="plus" size={16} />
+            Новая задача
+          </button>
         </div>
       </section>
 
 
-      <section className="task-form-card">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">
-              {editingTaskId ? 'EDIT TASK' : 'NEW TASK'}
-            </p>
+      {error && (
+        <div className="page-alert error" role="alert">{error}</div>
+      )}
+      {message && (
+        <div className="page-alert success" role="status">{message}</div>
+      )}
 
-            <h2>
-              {editingTaskId ? 'Редактирование задачи' : 'Новая задача'}
-            </h2>
+
+      {formOpen && (
+        <section className="task-form-card">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">{editingTaskId ? 'РЕДАКТИРОВАНИЕ' : 'НОВАЯ ЗАДАЧА'}</p>
+              <h2>{editingTaskId ? 'Обновить задачу' : 'Добавить задачу'}</h2>
+            </div>
+            <button
+              className="text-button"
+              type="button"
+              onClick={resetForm}
+            >
+              Закрыть
+            </button>
           </div>
+
+          <form onSubmit={handleSubmit}>
+            <div className="task-form-grid">
+              <label className="field-group field-full">
+                <span>Название</span>
+                <input
+                  name="title"
+                  type="text"
+                  value={form.title}
+                  onChange={handleFormChange}
+                  maxLength={200}
+                  placeholder="Что нужно сделать?"
+                  required
+                  autoFocus
+                />
+              </label>
+
+              <label className="field-group field-full">
+                <span>Описание</span>
+                <textarea
+                  name="description"
+                  value={form.description}
+                  onChange={handleFormChange}
+                  maxLength={5000}
+                  rows={3}
+                  placeholder="Контекст, детали или ожидаемый результат"
+                />
+              </label>
+
+              <label className="field-group">
+                <span>Приоритет</span>
+                <select name="priority" value={form.priority} onChange={handleFormChange}>
+                  <option value="low">Низкий</option>
+                  <option value="medium">Средний</option>
+                  <option value="high">Высокий</option>
+                </select>
+              </label>
+
+              <label className="field-group">
+                <span>Срок выполнения</span>
+                <input
+                  name="due_date"
+                  type="date"
+                  value={form.due_date}
+                  onChange={handleFormChange}
+                />
+              </label>
+
+              <label className="field-group">
+                <span>Категория</span>
+                <select name="category_id" value={form.category_id} onChange={handleFormChange}>
+                  <option value="">Без категории</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>{category.name}</option>
+                  ))}
+                </select>
+              </label>
+
+              {canManageTasks && (
+                <label className="field-group">
+                  <span>Исполнитель</span>
+                  <select name="assignee_id" value={form.assignee_id} onChange={handleFormChange}>
+                    <option value="">Не назначен</option>
+                    {members.map((member) => (
+                      <option key={member.user_id} value={member.user_id}>
+                        {member.display_name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+              )}
+
+              {editingTaskId && (
+                <label className="task-completed-field">
+                  <input
+                    name="completed"
+                    type="checkbox"
+                    checked={form.completed}
+                    onChange={handleFormChange}
+                  />
+                  <span>Задача выполнена</span>
+                </label>
+              )}
+            </div>
+
+            <div className="task-form-actions">
+              <button className="action-button primary" type="submit" disabled={saving}>
+                {saving ? 'Сохранение...' : editingTaskId ? 'Сохранить изменения' : 'Добавить задачу'}
+              </button>
+              <button className="action-button secondary" type="button" onClick={resetForm}>
+                Отмена
+              </button>
+            </div>
+          </form>
+        </section>
+      )}
+
+
+      <section className="task-toolbar">
+        <form
+          className="task-toolbar-left"
+          onSubmit={handleFilterSubmit}
+          role="search"
+        >
+          <label className="task-search">
+            <Icon name="search" size={17} />
+            <span className="sr-only">Поиск задач</span>
+            <input
+              type="search"
+              name="search"
+              value={filters.search}
+              onChange={handleFilterChange}
+              placeholder="Найти задачу по названию"
+            />
+          </label>
+        </form>
+
+        <div className="task-toolbar-actions">
+          <button
+            className={filtersOpen ? 'action-button secondary filter-toggle active' : 'action-button secondary filter-toggle'}
+            type="button"
+            aria-expanded={filtersOpen}
+            onClick={() => setFiltersOpen((open) => !open)}
+          >
+            <Icon name="filter" size={15} />
+            Фильтры
+            {activeFilterCount > 0 && <span className="filter-count">{activeFilterCount}</span>}
+          </button>
+
+          <button
+            className="action-button secondary"
+            type="button"
+            aria-label="Обновить список задач"
+            onClick={refreshTaskData}
+          >
+            <Icon name="refresh" size={15} />
+            Обновить
+          </button>
         </div>
-
-        <form onSubmit={handleSubmit}>
-          <div className="task-form-grid">
-            <label className="field-group field-full">
-              <span>Название задачи</span>
-
-              <input
-                name="title"
-                type="text"
-                value={form.title}
-                onChange={handleFormChange}
-                maxLength={200}
-                placeholder="Например, подготовить отчёт"
-                required
-              />
-            </label>
+      </section>
 
 
-            <label className="field-group field-full">
-              <span>Описание</span>
+      {filtersOpen && (
+        <section className="task-filters-card">
+          <div className="section-heading">
+            <div>
+              <p className="eyebrow">УТОЧНИТЬ СПИСОК</p>
+              <h2>Фильтры</h2>
+            </div>
+          </div>
 
-              <textarea
-                name="description"
-                value={form.description}
-                onChange={handleFormChange}
-                maxLength={5000}
-                rows={3}
-                placeholder="Дополнительная информация о задаче"
-              />
-            </label>
+          <form className="task-filter-form" onSubmit={handleFilterSubmit}>
+            <div className="task-filter-grid">
+              <label className="field-group">
+                <span>Статус</span>
+                <select name="completed" value={filters.completed} onChange={handleFilterChange}>
+                  <option value="">Все задачи</option>
+                  <option value="false">В работе</option>
+                  <option value="true">Выполненные</option>
+                </select>
+              </label>
 
+              <label className="field-group">
+                <span>Приоритет</span>
+                <select name="priority" value={filters.priority} onChange={handleFilterChange}>
+                  <option value="">Любой</option>
+                  <option value="low">Низкий</option>
+                  <option value="medium">Средний</option>
+                  <option value="high">Высокий</option>
+                </select>
+              </label>
 
-            <label className="field-group">
-              <span>Приоритет</span>
+              <label className="field-group">
+                <span>Категория</span>
+                <select name="category_id" value={filters.category_id} onChange={handleFilterChange}>
+                  <option value="">Все категории</option>
+                  {categories.map((category) => (
+                    <option key={category.id} value={category.id}>{category.name}</option>
+                  ))}
+                </select>
+              </label>
 
-              <select
-                name="priority"
-                value={form.priority}
-                onChange={handleFormChange}
-              >
-                <option value="low">Низкий</option>
-                <option value="medium">Средний</option>
-                <option value="high">Высокий</option>
-              </select>
-            </label>
-
-
-            <label className="field-group">
-              <span>Срок выполнения</span>
-
-              <input
-                name="due_date"
-                type="date"
-                value={form.due_date}
-                onChange={handleFormChange}
-              />
-            </label>
-
-
-            <label className="field-group">
-              <span>Категория</span>
-
-              <select
-                name="category_id"
-                value={form.category_id}
-                onChange={handleFormChange}
-              >
-                <option value="">Без категории</option>
-
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-
-            {canManageTasks && (
               <label className="field-group">
                 <span>Исполнитель</span>
-
-                <select
-                  name="assignee_id"
-                  value={form.assignee_id}
-                  onChange={handleFormChange}
-                >
-                  <option value="">Не назначен</option>
-
+                <select name="assignee_id" value={filters.assignee_id} onChange={handleFilterChange}>
+                  <option value="">Все исполнители</option>
                   {members.map((member) => (
-                    <option
-                      key={member.user_id}
-                      value={member.user_id}
-                    >
+                    <option key={member.user_id} value={member.user_id}>
                       {member.display_name}
                     </option>
                   ))}
                 </select>
               </label>
-            )}
 
-
-            {editingTaskId && (
-              <label className="task-completed-field">
-                <input
-                  name="completed"
-                  type="checkbox"
-                  checked={form.completed}
-                  onChange={handleFormChange}
-                />
-
-                <span>Задача выполнена</span>
+              <label className="field-group">
+                <span>Срок с</span>
+                <input name="due_after" type="date" value={filters.due_after} onChange={handleFilterChange} />
               </label>
-            )}
-          </div>
 
+              <label className="field-group">
+                <span>Срок по</span>
+                <input name="due_before" type="date" value={filters.due_before} onChange={handleFilterChange} />
+              </label>
+            </div>
 
-          <div className="task-form-actions">
-            <button
-              className="action-button primary"
-              type="submit"
-              disabled={saving}
-            >
-              {saving
-                ? 'Сохранение...'
-                : editingTaskId
-                  ? 'Сохранить изменения'
-                  : 'Создать задачу'}
-            </button>
-
-            {editingTaskId && (
-              <button
-                className="action-button secondary"
-                type="button"
-                onClick={resetForm}
-              >
-                Отменить
+            <div className="task-form-actions">
+              <button className="action-button primary" type="submit">Применить</button>
+              <button className="action-button secondary" type="button" onClick={handleFilterReset}>
+                Сбросить
               </button>
-            )}
-          </div>
-        </form>
-      </section>
-
-
-      <section className="task-filters-card">
-        <div className="section-heading">
-          <div>
-            <p className="eyebrow">FIND TASKS</p>
-            <h2>Поиск и фильтры</h2>
-          </div>
-        </div>
-
-        <form onSubmit={handleFilterSubmit}>
-          <div className="task-filter-grid">
-            <label className="field-group field-full">
-              <span>Поиск по названию</span>
-
-              <input
-                name="search"
-                type="search"
-                value={filters.search}
-                onChange={handleFilterChange}
-                placeholder="Введите название"
-              />
-            </label>
-
-
-            <label className="field-group">
-              <span>Статус</span>
-
-              <select
-                name="completed"
-                value={filters.completed}
-                onChange={handleFilterChange}
-              >
-                <option value="">Все задачи</option>
-                <option value="false">В работе</option>
-                <option value="true">Выполненные</option>
-              </select>
-            </label>
-
-
-            <label className="field-group">
-              <span>Приоритет</span>
-
-              <select
-                name="priority"
-                value={filters.priority}
-                onChange={handleFilterChange}
-              >
-                <option value="">Все приоритеты</option>
-                <option value="low">Низкий</option>
-                <option value="medium">Средний</option>
-                <option value="high">Высокий</option>
-              </select>
-            </label>
-
-
-            <label className="field-group">
-              <span>Категория</span>
-
-              <select
-                name="category_id"
-                value={filters.category_id}
-                onChange={handleFilterChange}
-              >
-                <option value="">Все категории</option>
-
-                {categories.map((category) => (
-                  <option key={category.id} value={category.id}>
-                    {category.name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-
-            <label className="field-group">
-              <span>Исполнитель</span>
-
-              <select
-                name="assignee_id"
-                value={filters.assignee_id}
-                onChange={handleFilterChange}
-              >
-                <option value="">Все исполнители</option>
-
-                {members.map((member) => (
-                  <option
-                    key={member.user_id}
-                    value={member.user_id}
-                  >
-                    {member.display_name}
-                  </option>
-                ))}
-              </select>
-            </label>
-
-
-            <label className="field-group">
-              <span>Срок с</span>
-
-              <input
-                name="due_after"
-                type="date"
-                value={filters.due_after}
-                onChange={handleFilterChange}
-              />
-            </label>
-
-
-            <label className="field-group">
-              <span>Срок по</span>
-
-              <input
-                name="due_before"
-                type="date"
-                value={filters.due_before}
-                onChange={handleFilterChange}
-              />
-            </label>
-          </div>
-
-
-          <div className="task-form-actions">
-            <button className="action-button primary" type="submit">
-              Применить фильтры
-            </button>
-
-            <button
-              className="action-button secondary"
-              type="button"
-              onClick={handleFilterReset}
-            >
-              Сбросить
-            </button>
-          </div>
-        </form>
-      </section>
+            </div>
+          </form>
+        </section>
+      )}
 
 
       <section className="task-list-section">
-        <div className="section-heading">
+        <div className="task-list-heading">
           <div>
-            <p className="eyebrow">YOUR WORK</p>
             <h2>Список задач</h2>
+            <p>
+              {loading
+                ? 'Обновляем список…'
+                : `${tasks.length} из ${summary.total} в текущем просмотре`}
+            </p>
           </div>
-
-          <button
-            className="action-button secondary"
-            type="button"
-            onClick={() => loadTasks(appliedFilters)}
-          >
-            Обновить
-          </button>
         </div>
-
-
-        {error && (
-          <div className="page-alert error" role="alert">
-            {error}
-          </div>
-        )}
-
-        {message && (
-          <div className="page-alert success" role="status">
-            {message}
-          </div>
-        )}
-
 
         {loading ? (
           <div className="tasks-empty">
-            Загружаем задачи...
+            <strong>Загружаем задачи</strong>
+            <p>Собираем список для выбранного рабочего пространства.</p>
           </div>
         ) : tasks.length === 0 ? (
           <div className="tasks-empty">
-            <strong>Задач пока нет</strong>
+            <strong>{activeFilterCount || filters.search ? 'Ничего не найдено' : 'Пока нет задач'}</strong>
             <p>
-              Создайте первую задачу или измените фильтры поиска.
+              {activeFilterCount || filters.search
+                ? 'Измените условия поиска или сбросьте фильтры.'
+                : 'Добавьте первую задачу — она появится здесь.'}
             </p>
+            {!activeFilterCount && !filters.search && (
+              <button className="action-button primary" type="button" onClick={openCreateForm}>
+                <Icon name="plus" size={15} />
+                Новая задача
+              </button>
+            )}
           </div>
         ) : (
           <div className="task-list">
-            {tasks.map((task) => (
-              <article
-                key={task.id}
-                className={
-                  task.completed
-                    ? 'task-card-item completed'
-                    : 'task-card-item'
-                }
-              >
-                <button
-                  className={
-                    task.completed
-                      ? 'task-status-button checked'
-                      : 'task-status-button'
-                  }
-                  type="button"
-                  disabled={!canToggleTask(task)}
-                  onClick={() => handleToggleCompleted(task)}
-                  aria-label={
-                    task.completed
-                      ? 'Вернуть задачу в работу'
-                      : 'Отметить задачу выполненной'
-                  }
+            {tasks.map((task) => {
+              const overdue = isOverdue(task);
+
+              return (
+                <article
+                  key={task.id}
+                  className={task.completed ? 'task-card-item completed' : 'task-card-item'}
                 >
-                  {task.completed ? '✓' : ''}
-                </button>
+                  <button
+                    className={task.completed ? 'task-status-button checked' : 'task-status-button'}
+                    type="button"
+                    disabled={!canToggleTask(task)}
+                    onClick={() => handleToggleCompleted(task)}
+                    aria-label={task.completed ? 'Вернуть задачу в работу' : 'Отметить задачу выполненной'}
+                  >
+                    {task.completed && <Icon name="check" size={13} strokeWidth={2.5} />}
+                  </button>
 
-
-                <div className="task-card-main">
-                  <div className="task-card-title-row">
-                    <h3>{task.title}</h3>
-
-                    <span className={`priority-badge ${task.priority}`}>
-                      {task.priority === 'high'
-                        ? 'Высокий'
-                        : task.priority === 'low'
-                          ? 'Низкий'
-                          : 'Средний'}
-                    </span>
-                  </div>
-
-
-                  {task.description && (
-                    <p className="task-description">
-                      {task.description}
-                    </p>
-                  )}
-
-
-                  <div className="task-metadata">
-                    {task.category_id && (
-                      <span>
-                        Категория: {categoryMap.get(task.category_id) || 'Без названия'}
+                  <div className="task-card-main">
+                    <div className="task-card-title-row">
+                      <h3>{task.title}</h3>
+                      <span className={`priority-badge ${task.priority}`}>
+                        {task.priority === 'high' ? 'Высокий' : task.priority === 'low' ? 'Низкий' : 'Средний'}
                       </span>
+                    </div>
+
+                    {task.description && (
+                      <p className="task-description">{task.description}</p>
                     )}
 
-                    {task.assignee_id && (
-                      <span>
-                        Исполнитель: {memberMap.get(task.assignee_id) || 'Участник'}
-                      </span>
-                    )}
-
-                    {task.due_date && (
-                      <span>
-                        Срок: {formatDate(task.due_date)}
-                      </span>
-                    )}
-                  </div>
-
-
-                  <div className="task-card-footer">
-                    <span className="task-status-label">
-                      {task.completed ? 'Выполнена' : 'В работе'}
-                    </span>
-
-                    <div className="task-card-actions">
-                      {canManageTasks && (
-                        <button
-                          className="text-button"
-                          type="button"
-                          onClick={() => handleEdit(task)}
-                        >
-                          Изменить
-                        </button>
+                    <div className="task-metadata">
+                      {task.category_id && (
+                        <span>
+                          {categoryMap.get(task.category_id) || 'Категория'}
+                        </span>
                       )}
-
-                      {canDeleteTask(task) && (
-                        <button
-                          className="text-button danger"
-                          type="button"
-                          onClick={() => handleDelete(task)}
-                        >
-                          Удалить
-                        </button>
+                      {task.assignee_id && (
+                        <span>
+                          Исполнитель: {memberMap.get(task.assignee_id) || 'Участник'}
+                        </span>
+                      )}
+                      {task.due_date && (
+                        <span className={overdue ? 'overdue' : ''}>
+                          <Icon name="calendar" size={12} />
+                          {overdue ? 'Просрочено · ' : 'До '}
+                          {formatDate(task.due_date)}
+                        </span>
                       )}
                     </div>
+
+                    <div className="task-card-footer">
+                      <span className="task-status-label">
+                        {task.completed ? 'Выполнена' : 'В работе'}
+                      </span>
+
+                      <div className="task-card-actions">
+                        {canManageTasks && (
+                          <button className="text-button" type="button" onClick={() => handleEdit(task)}>
+                            Изменить
+                          </button>
+                        )}
+                        {canDeleteTask(task) && (
+                          <button className="text-button danger" type="button" onClick={() => handleDelete(task)}>
+                            Удалить
+                          </button>
+                        )}
+                      </div>
+                    </div>
                   </div>
-                </div>
-              </article>
-            ))}
+                </article>
+              );
+            })}
           </div>
         )}
-
 
         {!loading && hasMore && (
           <div className="load-more-wrapper">
@@ -888,7 +839,7 @@ function TasksPage() {
               disabled={loadingMore}
               onClick={handleLoadMore}
             >
-              {loadingMore ? 'Загрузка...' : 'Загрузить ещё'}
+              {loadingMore ? 'Загрузка...' : 'Показать ещё'}
             </button>
           </div>
         )}
