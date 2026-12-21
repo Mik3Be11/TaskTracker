@@ -161,3 +161,42 @@ cd todo-app-frontend
 npm ci
 npm run build
 ```
+
+
+## Vercel production setup
+
+The Vercel project uses two services from the repository root: the React frontend in `todo-app-frontend` and the FastAPI backend in `todo-app-backend`. Public API requests use the `/api` prefix; Vercel rewrites that prefix to the backend service.
+
+The current project domain is `https://tasktracker-fawn-pi.vercel.app`. The Telegram OIDC application must allow this callback URL:
+
+```text
+https://tasktracker-fawn-pi.vercel.app/api/auth/telegram/callback
+```
+
+Required Vercel environment variables:
+
+| Variable | Purpose |
+|---|---|
+| `DATABASE_URL` | PostgreSQL connection string; use the provider's pooled connection URL and the `postgresql+psycopg://` driver form |
+| `TELEGRAM_CLIENT_ID` | Telegram OpenID Connect client ID |
+| `TELEGRAM_CLIENT_SECRET` | Telegram OpenID Connect client secret; store as a sensitive variable |
+| `TELEGRAM_REDIRECT_URI` | The callback URL shown above |
+| `FRONTEND_URL` | `https://tasktracker-fawn-pi.vercel.app` |
+| `OIDC_SESSION_SECRET` | Server-side signing key; keep as a sensitive variable |
+| `API_ROOT_PATH` | `/api` |
+| `CORS_ALLOWED_ORIGINS` | `https://tasktracker-fawn-pi.vercel.app` |
+| `SESSION_COOKIE_SECURE` | `true` |
+
+Redis is optional and used only as a cache. When no managed Redis credentials are configured in Vercel, cache operations are disabled and the backend reads directly from PostgreSQL. To enable Upstash, set both `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+
+Before the first production release, apply database migrations once with the production `DATABASE_URL`:
+
+```bash
+cd todo-app-backend
+python -m pip install -r requirements.txt
+python -m alembic upgrade head
+```
+
+Do not run production migrations from Preview deployments. The CI workflow verifies the complete migration chain and the legacy workspace backfill against a disposable PostgreSQL instance.
+
+The production branch in Vercel is `main`; `wip/telegram-oidc` is the development/Preview branch. Merge the development branch into `main` only after the production database and Telegram OIDC credentials are configured.
