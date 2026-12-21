@@ -132,7 +132,7 @@ HTTP-запрос проходит через Router → Service → Repository.
 - `SESSION_COOKIE_SECURE=true`.
 - `CORS_ALLOWED_ORIGINS` — точные адреса разрешённых frontend.
 
-При подключении PostgreSQL используй pooled connection string и драйвер psycopg 3. Для Upstash приложение использует REST URL и token; локальный Docker Redis остаётся доступен через `REDIS_URL`.
+Для Neon приложение использует `DATABASE_URL` (pooled connection string) с драйвером psycopg 3. Для Alembic используй `DATABASE_URL_UNPOOLED` (direct connection string); `migrations/env.py` автоматически выбирает его, а `MIGRATIONS_DATABASE_URL` имеет приоритет для явного переопределения. Для Upstash приложение использует REST URL и token; локальный Docker Redis остаётся доступен через `REDIS_URL`.
 
 Миграции запускаются отдельно после подключения базы данных. Если в базе есть старые записи без рабочего пространства, сначала назначь их владельца через `LEGACY_DATA_OWNER_TELEGRAM_SUB`.
 
