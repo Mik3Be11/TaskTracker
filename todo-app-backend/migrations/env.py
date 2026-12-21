@@ -23,13 +23,17 @@ if config.config_file_name is not None:
 
 
 def get_database_url() -> str:
-    # Neon exposes DATABASE_URL through PgBouncer for runtime queries and
-    # DATABASE_URL_UNPOOLED for schema migrations. Allow an explicit override
-    # for local/CI workflows, then fall back to the existing DATABASE_URL.
+    # Prefer a direct connection for Alembic. Neon Vercel Marketplace may
+    # prefix its variables with STORAGE_; keep the conventional names first
+    # for local development and CI.
     database_url = (
         os.getenv("MIGRATIONS_DATABASE_URL")
         or os.getenv("DATABASE_URL_UNPOOLED")
+        or os.getenv("STORAGE_DATABASE_URL_UNPOOLED")
+        or os.getenv("STORAGE_POSTGRES_URL_NON_POOLING")
+        or os.getenv("POSTGRES_URL_NON_POOLING")
         or os.getenv("DATABASE_URL")
+        or os.getenv("STORAGE_DATABASE_URL")
     )
 
     if not database_url or not database_url.strip():

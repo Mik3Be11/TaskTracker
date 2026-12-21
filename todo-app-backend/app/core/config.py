@@ -81,8 +81,21 @@ def get_settings() -> Settings:
     if cache_ttl_seconds <= 0:
         raise ValueError("CACHE_TTL_SECONDS must be positive")
 
-    upstash_url = os.getenv("UPSTASH_REDIS_REST_URL", "").strip() or None
-    upstash_token = os.getenv("UPSTASH_REDIS_REST_TOKEN", "").strip() or None
+    # Support the direct Upstash names, Vercel's STORAGE_ prefix, and
+    # legacy Vercel KV aliases. The application always uses the REST client
+    # in serverless deployments.
+    upstash_url = (
+        os.getenv("UPSTASH_REDIS_REST_URL")
+        or os.getenv("STORAGE_UPSTASH_REDIS_REST_URL")
+        or os.getenv("KV_REST_API_URL")
+        or ""
+    ).strip() or None
+    upstash_token = (
+        os.getenv("UPSTASH_REDIS_REST_TOKEN")
+        or os.getenv("STORAGE_UPSTASH_REDIS_REST_TOKEN")
+        or os.getenv("KV_REST_API_TOKEN")
+        or ""
+    ).strip() or None
 
     if bool(upstash_url) != bool(upstash_token):
         raise ValueError(
@@ -90,7 +103,22 @@ def get_settings() -> Settings:
             "must be configured together"
         )
 
-    database_url = _get_required_env("DATABASE_URL")
+    # Neon Vercel Marketplace can prefix provider variables with STORAGE_.
+    # Prefer the conventional name when present, then accept the integration
+    # aliases so deployments do not need to duplicate database credentials.
+    database_url = (
+        os.getenv("DATABASE_URL")
+        or os.getenv("STORAGE_DATABASE_URL")
+        or os.getenv("STORAGE_POSTGRES_URL")
+        or os.getenv("POSTGRES_URL")
+        or ""
+    ).strip()
+
+    if not database_url:
+        raise RuntimeError(
+            "Environment variable DATABASE_URL or STORAGE_DATABASE_URL is required"
+        )
+
     if database_url.startswith("postgres://"):
         database_url = "postgresql+psycopg://" + database_url[len("postgres://"):]
     elif database_url.startswith("postgresql://"):

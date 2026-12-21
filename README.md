@@ -21,7 +21,7 @@ TaskTracker — приложение для личного и командног
 | Backend | Python 3.12, FastAPI, Pydantic 2 |
 | ORM / migrations | SQLAlchemy 2, Alembic |
 | Database | PostgreSQL |
-| Cache | Redis локально, Upstash Redis REST в production; без Redis кэш отключается |
+| Cache | Redis локально, Upstash Redis REST в production, graceful degradation при недоступности |
 | Authentication | Telegram OIDC, Authlib, HttpOnly session cookie |
 | Hosting | Vercel Services |
 
@@ -123,7 +123,7 @@ HTTP-запрос проходит через Router → Service → Repository.
 Для production требуются:
 
 - PostgreSQL — например, Neon через Vercel Marketplace.
-- Redis — опционально: например, Upstash Redis через Vercel Marketplace. Без Redis backend работает напрямую с PostgreSQL.
+- Redis для кэширования — Upstash Redis через Vercel Marketplace. Для production-профиля проекта Redis подключается как отдельный инфраструктурный сервис; при временной недоступности кэша backend продолжает обслуживать запросы через PostgreSQL.
 - Telegram OIDC client ID и secret.
 - Уникальный `OIDC_SESSION_SECRET`.
 - `FRONTEND_URL` — основной адрес приложения.
@@ -132,13 +132,13 @@ HTTP-запрос проходит через Router → Service → Repository.
 - `SESSION_COOKIE_SECURE=true`.
 - `CORS_ALLOWED_ORIGINS` — точные адреса разрешённых frontend.
 
-Для Neon приложение использует `DATABASE_URL` (pooled connection string) с драйвером psycopg 3. Для Alembic используй `DATABASE_URL_UNPOOLED` (direct connection string); `migrations/env.py` автоматически выбирает его, а `MIGRATIONS_DATABASE_URL` имеет приоритет для явного переопределения. Для Upstash приложение использует REST URL и token; локальный Docker Redis остаётся доступен через `REDIS_URL`.
+Для Neon runtime использует pooled connection string: `DATABASE_URL` или созданную Vercel-интеграцией `STORAGE_DATABASE_URL`. Alembic использует direct connection string: `DATABASE_URL_UNPOOLED` или `STORAGE_DATABASE_URL_UNPOOLED`; `MIGRATIONS_DATABASE_URL` имеет приоритет для явного переопределения. Для Upstash приложение использует REST URL и token (`UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`, а также варианты с префиксом `STORAGE_`); локальный Docker Redis остаётся доступен через `REDIS_URL`.
 
 Миграции запускаются отдельно после подключения базы данных. Если в базе есть старые записи без рабочего пространства, сначала назначь их владельца через `LEGACY_DATA_OWNER_TELEGRAM_SUB`.
 
 ## Кэширование
 
-Redis используется только как кэш, PostgreSQL остаётся источником истины. Если Redis недоступен, чтение и изменение данных продолжают работать через PostgreSQL; неудачные операции кэша записываются в лог, но не прерывают основной запрос.
+Redis используется как кэш, PostgreSQL остаётся источником истины. В production для Redis подключается Upstash через Vercel Marketplace. Backend использует REST-клиент Upstash, подходящий для serverless runtime. При временной недоступности Redis чтение и изменение данных продолжают работать через PostgreSQL; ошибки операций кэша записываются в лог, но не прерывают основной запрос.
 
 
 ## Automated checks
@@ -177,7 +177,10 @@ Required Vercel environment variables:
 
 | Variable | Purpose |
 |---|---|
-| `DATABASE_URL` | PostgreSQL connection string; use the provider's pooled connection URL and the `postgresql+psycopg://` driver form |
+| `DATABASE_URL` or `STORAGE_DATABASE_URL` | PostgreSQL pooled connection string; Neon Vercel integration uses the `STORAGE_` prefix |
+| `DATABASE_URL_UNPOOLED` or `STORAGE_DATABASE_URL_UNPOOLED` | Direct PostgreSQL connection for Alembic migrations |
+| `UPSTASH_REDIS_REST_URL` | Upstash Redis REST endpoint |
+| `UPSTASH_REDIS_REST_TOKEN` | Sensitive Upstash Redis REST token |
 | `TELEGRAM_CLIENT_ID` | Telegram OpenID Connect client ID |
 | `TELEGRAM_CLIENT_SECRET` | Telegram OpenID Connect client secret; store as a sensitive variable |
 | `TELEGRAM_REDIRECT_URI` | The callback URL shown above |
@@ -187,7 +190,7 @@ Required Vercel environment variables:
 | `CORS_ALLOWED_ORIGINS` | `https://tasktracker-fawn-pi.vercel.app` |
 | `SESSION_COOKIE_SECURE` | `true` |
 
-Redis is optional and used only as a cache. When no managed Redis credentials are configured in Vercel, cache operations are disabled and the backend reads directly from PostgreSQL. To enable Upstash, set both `UPSTASH_REDIS_REST_URL` and `UPSTASH_REDIS_REST_TOKEN`.
+Upstash Redis is part of the production infrastructure and is used as the application cache. The backend accepts `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`, Vercel's `STORAGE_`-prefixed equivalents, and legacy `KV_REST_API_` aliases. The Redis client communicates over HTTPS/REST rather than holding TCP connections in serverless functions. If the Redis service is temporarily unavailable, cache reads fall back to PostgreSQL and cache write failures do not interrupt the primary operation.
 
 Before the first production release, apply database migrations once with the production `DATABASE_URL`:
 
