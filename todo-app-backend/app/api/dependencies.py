@@ -54,7 +54,7 @@ def get_current_user(
             status_code=401,
             detail="Authentication required",
         )
-    user_session = db.scalars(
+    user_session = db.scalar(
         select(UserSessionORM).where(
             UserSessionORM.token_hash == hash_session_token(raw_token),
             UserSessionORM.revoked_at.is_(None),
