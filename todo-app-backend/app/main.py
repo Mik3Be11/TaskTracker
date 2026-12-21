@@ -130,17 +130,16 @@ def readiness_check(
 
     cache_status = "ok"
     try:
-        cache.redis.ping()
+        cache_is_available = cache.redis.ping()
+        cache_status = "ok" if cache_is_available else "disabled"
     except Exception:
         cache_status = "degraded"
 
     return JSONResponse(
         status_code=200,
         content={
-            "status": "ready" if cache_status == "ok" else "degraded",
+            "status": "degraded" if cache_status == "degraded" else "ready",
             "database": "ok",
             "cache": cache_status,
         },
     )
-
-
