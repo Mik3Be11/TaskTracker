@@ -148,8 +148,8 @@ function AppShell() {
 
         <div className="sidebar-note">
           <span className="sidebar-note-orbit" aria-hidden="true" />
-          <p>Хорошая работа начинается с ясного следующего шага.</p>
-          <span>Держите фокус на важном.</span>
+          <p>Пригласите коллег, назначьте ответственных и держите общую работу в одном месте.</p>
+          <span>УЧАСТНИКИ · ЗАДАЧИ · СРОКИ</span>
         </div>
 
         <div className="sidebar-account">

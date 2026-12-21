@@ -22,7 +22,7 @@ function LoginPage({ error, onRetry, invitationPending }) {
 
         <div className="login-hero">
           <p className="login-overline">WORK, IN GOOD ORDER</p>
-          <h1>Меньше шума.<br /><em>Больше сделанного.</em></h1>
+          <h1>Видно, кто делает.<br /><em>Понятно, что дальше.</em></h1>
           <p>
             Задачи, люди и проекты — в одном спокойном рабочем пространстве.
             Всё важное видно. Следующий шаг понятен.
@@ -41,7 +41,7 @@ function LoginPage({ error, onRetry, invitationPending }) {
             <span className="graphic-slab-kicker">TODAY</span>
             <span className="graphic-slab-title">Make room<br />for focus.</span>
             <span className="graphic-slab-line" />
-            <span className="graphic-slab-foot">PLAN · DO · COMPLETE</span>
+            <span className="graphic-slab-foot">TASK · PEOPLE · TIME</span>
           </div>
           <span className="graphic-coordinate">52° 31' 12.0&quot; N</span>
         </div>
@@ -95,7 +95,7 @@ function LoginPage({ error, onRetry, invitationPending }) {
 
         <footer className="login-main-footer">
           <span>TaskTracker</span>
-          <span>ЯСНОСТЬ В КАЖДОМ ДЕЛЕ</span>
+          <span>ЛИЧНОЕ И КОМАНДНОЕ ПРОСТРАНСТВО</span>
         </footer>
       </section>
     </main>

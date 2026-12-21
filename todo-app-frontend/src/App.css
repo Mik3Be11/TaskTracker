@@ -1342,3 +1342,39 @@ img {
     transition-duration: 0.01ms !important;
   }
 }
+
+
+.task-overview-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 18px;
+}
+
+.filter-toggle.active {
+  border-color: #cbd8bd;
+  background: #f1f6e8;
+  color: var(--pine);
+}
+
+.filter-count {
+  min-width: 18px;
+  height: 18px;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 5px;
+  border-radius: 5px;
+  background: var(--lime);
+  color: var(--pine);
+  font-family: var(--font-mono);
+  font-size: 9px;
+  line-height: 1;
+}
+
+@media (max-width: 650px) {
+  .task-overview-actions {
+    width: 100%;
+    align-items: stretch;
+    gap: 13px;
+  }
+}
