@@ -443,21 +443,32 @@ function TasksPage() {
 
 
   const handleLoadMore = async () => {
+    const requestId = ++requestSequence.current.tasks;
+    const offset = tasks.length;
+
     setLoadingMore(true);
 
     try {
       const response = await api.get('/tasks', {
-        params: buildQueryParams(appliedFilters, tasks.length),
+        params: buildQueryParams(appliedFilters, offset),
       });
+
+      if (requestId !== requestSequence.current.tasks) {
+        return;
+      }
 
       const nextTasks = Array.isArray(response.data) ? response.data : [];
 
       setTasks((previous) => [...previous, ...nextTasks]);
       setHasMore(nextTasks.length === PAGE_SIZE);
     } catch (requestError) {
-      setError(getErrorText(requestError));
+      if (requestId === requestSequence.current.tasks) {
+        setError(getErrorText(requestError));
+      }
     } finally {
-      setLoadingMore(false);
+      if (requestId === requestSequence.current.tasks) {
+        setLoadingMore(false);
+      }
     }
   };
 

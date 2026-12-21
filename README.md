@@ -81,7 +81,7 @@ docker compose up -d --build backend frontend
 | Сервис | Адрес |
 |---|---|
 | Frontend | http://localhost:3000 |
-| Backend health | http://localhost:8080/health |
+| Backend liveness | http://localhost:8080/health |\n| Backend readiness | http://localhost:8080/health/ready |
 | Swagger | http://localhost:8080/docs |
 | OpenAPI | http://localhost:8080/openapi.json |
 
