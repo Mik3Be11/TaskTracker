@@ -66,7 +66,6 @@ class AuthService:
                 self.db.add(membership)
             else:
                 user.telegram_username = username
-                user.display_name = display_name
                 user.avatar_url = avatar_url
 
             raw_token = generate_session_token()
@@ -100,3 +99,25 @@ class AuthService:
             return
         user_session.revoked_at = datetime.now(UTC)
         self.db.commit()
+
+    def update_display_name(
+            self,
+            user_id: str,
+            display_name: str,
+    ) -> UserORM:
+        try:
+            user = self.db.get(UserORM, user_id)
+
+            if user is None:
+                raise ValueError("User not found")
+
+            user.display_name = display_name
+
+            self.db.commit()
+            self.db.refresh(user)
+
+            return user
+
+        except Exception:
+            self.db.rollback()
+            raise

@@ -10,6 +10,7 @@ class CategoryORM(Base):
             ondelete="CASCADE",
             name="fk_categories_workspace_id_workspaces",
         ),
-        nullable=True,
+        nullable=False,
+        index=True,
     )
     name: Mapped[str]

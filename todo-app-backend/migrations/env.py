@@ -10,6 +10,7 @@ from app.models.user import UserORM
 from app.models.user_session import UserSessionORM
 from app.models.workspace import WorkspaceORM
 from app.models.workspace_member import WorkspaceMemberORM
+from app.models.workspace_invitation import WorkspaceInvitationORM
 
 config = context.config
 

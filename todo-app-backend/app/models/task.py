@@ -1,25 +1,26 @@
 from datetime import date
-from sqlalchemy import ForeignKey, Text, Date, String, CheckConstraint
+from sqlalchemy import ForeignKey, Text, Date, String, CheckConstraint, Index
 from sqlalchemy.orm import Mapped, mapped_column
 from app.models.base import Base
 
 class TaskORM(Base):
     __tablename__ = "tasks"
-    workspace_id: Mapped[str | None] = mapped_column(
+    workspace_id: Mapped[str] = mapped_column(
         ForeignKey(
             "workspaces.id",
             ondelete="CASCADE",
             name="fk_tasks_workspace_id_workspaces",
         ),
-        nullable=True,
+        nullable=False,
+        index=True,
     )
-    created_by_id: Mapped[str | None] = mapped_column(
+    created_by_id: Mapped[str] = mapped_column(
         ForeignKey(
             "users.id",
             ondelete="RESTRICT",
             name="fk_tasks_created_by_id_users",
         ),
-        nullable=True,
+        nullable=False,
     )
     assignee_id: Mapped[str | None] = mapped_column(
         ForeignKey(
@@ -29,11 +30,20 @@ class TaskORM(Base):
         ),
         nullable=True,
     )
+    category_id: Mapped[str | None] = mapped_column(
+        ForeignKey(
+            "categories.id",
+            ondelete="SET NULL",
+            name="fk_tasks_category_id_categories",
+        ),
+        nullable=True,
+        index=True,
+    )
     title: Mapped[str]
     completed: Mapped[bool] = mapped_column(
         default=False
     )
-    description: Mapped[str] = mapped_column(
+    description: Mapped[str | None] = mapped_column(
         Text,
         nullable=True,
     )

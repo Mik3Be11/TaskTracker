@@ -13,7 +13,7 @@ from app.core.security import (
 )
 from app.db.session import get_db
 from app.models.user import UserORM
-from app.schemas.user import UserSchema
+from app.schemas.user import UserSchema, UserUpdateSchema
 from app.services.auth import AuthService
 
 
@@ -99,6 +99,17 @@ def get_me(
     current_user: UserORM = Depends(get_current_user),
 ) -> UserORM:
     return current_user
+
+@router.patch("/me", response_model=UserSchema)
+def update_me(
+        payload: UserUpdateSchema,
+        current_user: UserORM = Depends(get_current_user),
+        db: Session = Depends(get_db),
+) -> UserORM:
+    return AuthService(db).update_display_name(
+        user_id=current_user.id,
+        display_name=payload.display_name,
+    )
 
 
 @router.post("/logout", status_code=204)

@@ -17,6 +17,7 @@ redis==8.2.1
 starlette==1.10.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
+upstash-redis==1.10.0
 uvicorn==0.56.0
 
 SQLAlchemy==2.1.10

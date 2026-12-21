@@ -1,5 +1,6 @@
 from datetime import datetime
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, StringConstraints
+from typing import Annotated
 
 
 class UserSchema(BaseModel):
@@ -9,3 +10,16 @@ class UserSchema(BaseModel):
     display_name: str
     avatar_url: str | None
     created_at: datetime
+
+UserDisplayName = Annotated[
+    str,
+    StringConstraints(
+        strip_whitespace=True,
+        min_length=1,
+        max_length=255,
+    ),
+]
+
+
+class UserUpdateSchema(BaseModel):
+    display_name: UserDisplayName
