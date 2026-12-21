@@ -1,32 +1,73 @@
 import React from 'react';
 
 import { API_BASE_URL } from '../api/client';
+import Icon from './Icon';
 
 
 function LoginPage({ error, onRetry, invitationPending }) {
   const handleTelegramLogin = () => {
-    window.location.assign(
-      `${API_BASE_URL}/auth/telegram/login`
-    );
+    window.location.assign(`${API_BASE_URL}/auth/telegram/login`);
   };
 
   return (
     <main className="login-screen">
-      <section className="login-card">
+      <section className="login-aside">
         <div className="login-brand">
-          <div className="brand-mark">T</div>
-          <span>TaskTracker</span>
+          <span className="brand-mark" aria-hidden="true">
+            <span />
+            <span />
+          </span>
+          <span className="brand-name">tasktracker</span>
         </div>
 
-        <div className="login-content">
-          <p className="eyebrow">PERSONAL WORKSPACE</p>
+        <div className="login-hero">
+          <p className="login-overline">WORK, IN GOOD ORDER</p>
+          <h1>Меньше шума.<br /><em>Больше сделанного.</em></h1>
+          <p>
+            Задачи, люди и проекты — в одном спокойном рабочем пространстве.
+            Всё важное видно. Следующий шаг понятен.
+          </p>
+        </div>
 
-          <h1>Все задачи<br />в одном месте</h1>
+        <div className="login-aside-footer">
+          <span>PERSONAL WORKSPACE</span>
+          <span>01 — 04</span>
+        </div>
 
+        <div className="login-graphic" aria-hidden="true">
+          <div className="graphic-ring ring-one" />
+          <div className="graphic-ring ring-two" />
+          <div className="graphic-slab">
+            <span className="graphic-slab-kicker">TODAY</span>
+            <span className="graphic-slab-title">Make room<br />for focus.</span>
+            <span className="graphic-slab-line" />
+            <span className="graphic-slab-foot">PLAN · DO · COMPLETE</span>
+          </div>
+          <span className="graphic-coordinate">52° 31' 12.0&quot; N</span>
+        </div>
+      </section>
+
+      <section className="login-main">
+        <div className="login-main-top">
+          <span>{invitationPending ? 'ПРИГЛАШЕНИЕ В КОМАНДУ' : 'РАБОЧЕЕ ПРОСТРАНСТВО'}</span>
+          <span>ВХОД ПО TELEGRAM</span>
+        </div>
+
+        <div className="login-card">
+          <div className="login-card-mark">
+            <Icon name="user" size={21} />
+          </div>
+
+          <p className="login-eyebrow">
+            {invitationPending ? 'ВАС ЖДУТ В КОМАНДЕ' : 'С ВОЗВРАЩЕНИЕМ'}
+          </p>
+          <h2>
+            {invitationPending ? 'Примите приглашение.' : 'Начните с простого.'}
+          </h2>
           <p className="login-description">
-              {invitationPending
-                  ? 'Войдите через Telegram, чтобы принять приглашение и присоединиться к команде.'
-                  : 'Организуйте задачи, управляйте проектами и работайте вместе с командой.'}
+            {invitationPending
+              ? 'Войдите через Telegram, чтобы подтвердить аккаунт и присоединиться к рабочему пространству.'
+              : 'Войдите через Telegram. Ваше личное пространство уже будет ждать вас.'}
           </p>
 
           <button
@@ -34,24 +75,28 @@ function LoginPage({ error, onRetry, invitationPending }) {
             onClick={handleTelegramLogin}
             type="button"
           >
-            <span>Войти через Telegram</span>
-            <span aria-hidden="true">→</span>
+            <Icon name="telegram" size={19} />
+            <span>Продолжить через Telegram</span>
+            <Icon name="arrowUpRight" size={17} />
           </button>
+
+          <div className="login-security-note">
+            <span className="security-indicator" />
+            <span>Защищённый вход · Без пароля</span>
+          </div>
 
           {error && (
             <div className="error-message" role="alert">
               <p>{error}</p>
-
-              <button onClick={onRetry} type="button">
-                Повторить загрузку
-              </button>
+              <button onClick={onRetry} type="button">Повторить загрузку</button>
             </div>
           )}
         </div>
 
-        <p className="login-footer">
-          TaskTracker · Пространство для ваших задач
-        </p>
+        <footer className="login-main-footer">
+          <span>TaskTracker</span>
+          <span>ЯСНОСТЬ В КАЖДОМ ДЕЛЕ</span>
+        </footer>
       </section>
     </main>
   );
