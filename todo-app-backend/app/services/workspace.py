@@ -1,5 +1,6 @@
 from sqlalchemy.orm import Session
 
+from app.cache.redis_cache import RedisCacheBackend
 from app.models.user import UserORM
 from app.repositories.workspace import WorkspaceRepository
 from app.schemas.invitation import WorkspaceMemberSchema
@@ -19,9 +20,28 @@ class WorkspacePermissionDenied(Exception):
 
 
 class WorkspaceService:
-    def __init__(self, db: Session) -> None:
+    def __init__(
+            self,
+            db: Session,
+            cache: RedisCacheBackend,
+            task_cache_key: str,
+            categories_cache_key: str,
+    ) -> None:
         self.db = db
         self.workspace_repository = WorkspaceRepository(db)
+        self.cache = cache
+        self.task_cache_key = task_cache_key
+        self.categories_cache_key = categories_cache_key
+
+    def _invalidate_workspace_cache(
+            self,
+            workspace_id: str,
+            include_categories: bool = False,
+    ) -> None:
+        self.cache.delete(f"{self.task_cache_key}:{workspace_id}")
+
+        if include_categories:
+            self.cache.delete(f"{self.categories_cache_key}:{workspace_id}")
 
     def list_user_workspaces(
             self,
@@ -203,6 +223,7 @@ class WorkspaceService:
             self.workspace_repository.delete_member(membership)
 
             self.db.commit()
+            self._invalidate_workspace_cache(workspace_id)
         except Exception:
             self.db.rollback()
             raise
@@ -245,6 +266,7 @@ class WorkspaceService:
             self.workspace_repository.delete_member(membership)
 
             self.db.commit()
+            self._invalidate_workspace_cache(workspace_id)
         except Exception:
             self.db.rollback()
             raise
@@ -357,6 +379,10 @@ class WorkspaceService:
 
             self.workspace_repository.delete_workspace(workspace)
             self.db.commit()
+            self._invalidate_workspace_cache(
+                workspace_id,
+                include_categories=True,
+            )
         except Exception:
             self.db.rollback()
             raise

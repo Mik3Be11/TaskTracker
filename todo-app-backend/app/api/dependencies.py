@@ -51,6 +51,7 @@ def get_category_service(
         db = db,
         cache=cache,
         cache_key=settings.cache_categories_key,
+        task_cache_key=settings.cache_tasks_key,
     )
 
 def get_current_user(
@@ -137,8 +138,15 @@ def require_workspace_manager(
 
 def get_workspace_service(
         db: Session = Depends(get_db),
+        cache: RedisCacheBackend = Depends(get_cache_backend),
 ) -> WorkspaceService:
-    return WorkspaceService(db=db)
+    settings = get_settings()
+    return WorkspaceService(
+        db=db,
+        cache=cache,
+        task_cache_key=settings.cache_tasks_key,
+        categories_cache_key=settings.cache_categories_key,
+    )
 
 def get_invitation_service(
         db: Session = Depends(get_db),

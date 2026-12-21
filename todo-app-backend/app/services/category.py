@@ -25,11 +25,13 @@ class CategoryService:
             db: Session,
             cache: RedisCacheBackend,
             cache_key: str,
+            task_cache_key: str,
     ) -> None:
         self.db = db
         self.category_repository = CategoryRepository(db)
         self.cache = cache
         self.cache_key = cache_key
+        self.task_cache_key = task_cache_key
 
     def _get_cache_key(self, workspace_id: str) -> str:
         return f"{self.cache_key}:{workspace_id}"
