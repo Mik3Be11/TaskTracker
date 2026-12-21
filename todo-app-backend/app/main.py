@@ -82,16 +82,17 @@ async def validate_request_origin(
         call_next,
 ):
     if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
-        origin = _normalized_origin(request.headers.get("origin"))
+        raw_origin = request.headers.get("origin")
 
-        if origin is not None:
+        if raw_origin is not None:
+            origin = _normalized_origin(raw_origin)
             allowed_origins = {
                 _normalized_origin(value)
                 for value in settings.cors_allowed_origins
             }
             allowed_origins.add(_request_origin(request))
 
-            if origin not in allowed_origins:
+            if origin is None or origin not in allowed_origins:
                 return JSONResponse(
                     status_code=403,
                     content={"detail": "Request origin is not allowed"},

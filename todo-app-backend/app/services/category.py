@@ -120,3 +120,4 @@ class CategoryService:
         self.db.commit()
         self.cache.delete(self._get_cache_key(workspace_id))
         self.cache.delete(f"{self.task_cache_key}:{workspace_id}")
+        self.cache.delete(f"{self.task_cache_key}:{workspace_id}")
