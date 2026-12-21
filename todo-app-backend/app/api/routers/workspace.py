@@ -265,7 +265,7 @@ def update_current_workspace(
     try:
         return workspace_service.update_workspace_name(
             workspace_id=current_membership.workspace_id,
-            user_role=current_membership.role,
+            user_id=current_membership.user_id,
             name=payload.name,
         )
     except WorkspaceNotFound as exc:

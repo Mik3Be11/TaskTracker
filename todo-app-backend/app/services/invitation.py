@@ -40,20 +40,28 @@ class InvitationService:
             inviter_role: str,
             invited_role: str,
     ) -> InvitationCreateResponse:
-        if inviter_role not in ("owner", "manager"):
+        workspace = self.invitation_repository.get_workspace(
+            workspace_id=workspace_id,
+            for_update=True,
+        )
+        if workspace is None or workspace.kind != "group":
+            raise InvitationPermissionDenied(
+                "Invitations are available only in group workspaces"
+            )
+
+        inviter_membership = self.invitation_repository.get_membership(
+            workspace_id=workspace_id,
+            user_id=user_id,
+            for_update=True,
+        )
+        if inviter_membership is None or inviter_membership.role not in ("owner", "manager"):
             raise InvitationPermissionDenied(
                 "You cannot invite members to this workspace"
             )
 
-        if inviter_role == "manager" and invited_role != "member":
+        if inviter_membership.role == "manager" and invited_role != "member":
             raise InvitationPermissionDenied(
                 "Managers can invite members only"
-            )
-
-        workspace = self.invitation_repository.get_workspace(workspace_id)
-        if workspace is None or workspace.kind != "group":
-            raise InvitationPermissionDenied(
-                "Invitations are available only in group workspaces"
             )
 
         token = secrets.token_urlsafe(32)
@@ -126,7 +134,18 @@ class InvitationService:
             ):
                 raise InvitationNotFound("Invitation not found")
 
-            if user_role == "manager" and invitation.invited_by_id != user_id:
+            membership = self.invitation_repository.get_membership(
+                workspace_id=workspace_id,
+                user_id=user_id,
+                for_update=True,
+            )
+
+            if membership is None or membership.role not in ("owner", "manager"):
+                raise InvitationPermissionDenied(
+                    "You cannot manage invitations in this workspace"
+                )
+
+            if membership.role == "manager" and invitation.invited_by_id != user_id:
                 raise InvitationPermissionDenied(
                     "Managers can revoke only their own invitations"
                 )

@@ -77,11 +77,16 @@ class InvitationRepository:
             self,
             workspace_id: str,
             user_id: str,
+            for_update: bool = False,
     ) -> WorkspaceMemberORM | None:
         statement = select(WorkspaceMemberORM).where(
             WorkspaceMemberORM.workspace_id == workspace_id,
             WorkspaceMemberORM.user_id == user_id,
         )
+
+        if for_update:
+            statement = statement.with_for_update()
+
         return self.db.scalar(statement)
 
     def create_membership(
@@ -98,5 +103,16 @@ class InvitationRepository:
         self.db.add(membership)
         return membership
 
-    def get_workspace(self, workspace_id: str) -> WorkspaceORM | None:
-        return self.db.get(WorkspaceORM, workspace_id)
+    def get_workspace(
+            self,
+            workspace_id: str,
+            for_update: bool = False,
+    ) -> WorkspaceORM | None:
+        statement = select(WorkspaceORM).where(
+            WorkspaceORM.id == workspace_id
+        )
+
+        if for_update:
+            statement = statement.with_for_update()
+
+        return self.db.scalar(statement)

@@ -133,6 +133,17 @@ class WorkspaceService:
             if workspace is None or workspace.kind != "group":
                 raise WorkspaceNotFound("Workspace not found")
 
+            actor_membership = self.workspace_repository.get_member(
+                workspace_id=workspace_id,
+                user_id=actor_id,
+                for_update=True,
+            )
+
+            if actor_membership is None or actor_membership.role != "owner":
+                raise WorkspacePermissionDenied(
+                    "Only the current workspace owner can change member roles"
+                )
+
             membership = self.workspace_repository.get_member(
                 workspace_id=workspace_id,
                 user_id=target_user_id,
@@ -201,6 +212,17 @@ class WorkspaceService:
 
             if workspace is None or workspace.kind != "group":
                 raise WorkspaceNotFound("Workspace not found")
+
+            actor_membership = self.workspace_repository.get_member(
+                workspace_id=workspace_id,
+                user_id=actor_id,
+                for_update=True,
+            )
+
+            if actor_membership is None or actor_membership.role != "owner":
+                raise WorkspacePermissionDenied(
+                    "Only the current workspace owner can remove members"
+                )
 
             membership = self.workspace_repository.get_member(
                 workspace_id=workspace_id,
@@ -390,14 +412,9 @@ class WorkspaceService:
     def update_workspace_name(
             self,
             workspace_id: str,
-            user_role: str,
+            user_id: str,
             name: str,
     ) -> WorkspaceSchema:
-        if user_role not in ("owner", "manager"):
-            raise WorkspacePermissionDenied(
-                "Only workspace owners and managers can rename it"
-            )
-
         try:
             workspace = self.workspace_repository.get_workspace(
                 workspace_id=workspace_id,
@@ -406,6 +423,17 @@ class WorkspaceService:
 
             if workspace is None:
                 raise WorkspaceNotFound("Workspace not found")
+
+            membership = self.workspace_repository.get_member(
+                workspace_id=workspace_id,
+                user_id=user_id,
+                for_update=True,
+            )
+
+            if membership is None or membership.role not in ("owner", "manager"):
+                raise WorkspacePermissionDenied(
+                    "Only workspace owners and managers can rename it"
+                )
 
             self.workspace_repository.update_workspace_name(
                 workspace=workspace,
@@ -419,7 +447,7 @@ class WorkspaceService:
                 id=workspace.id,
                 name=workspace.name,
                 kind=workspace.kind,
-                role=user_role,
+                role=membership.role,
                 created_at=workspace.created_at,
             )
         except Exception:
