@@ -38,7 +38,13 @@ function App() {
       return;
     }
 
-    const token = currentUrl.searchParams.get('token');
+    const fragmentToken = new URLSearchParams(
+      currentUrl.hash.slice(1)
+    ).get('token');
+
+    // Keep accepting older query-string links while new invites use fragments,
+    // which are not sent to the server in HTTP requests.
+    const token = fragmentToken || currentUrl.searchParams.get('token');
 
     if (token) {
       sessionStorage.setItem(PENDING_INVITATION_KEY, token);
