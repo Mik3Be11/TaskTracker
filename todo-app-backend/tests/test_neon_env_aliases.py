@@ -8,10 +8,10 @@ def test_settings_accept_neon_storage_prefix_and_upstash_credentials(monkeypatch
         "postgresql://user:password@ep-example-pooler.eu-central-1.aws.neon.tech/tasktracker",
     )
     monkeypatch.setenv(
-        "STORAGE_UPSTASH_REDIS_REST_URL",
+        "STORAGE_KV_REST_API_URL",
         "https://example.upstash.io",
     )
-    monkeypatch.setenv("STORAGE_UPSTASH_REDIS_REST_TOKEN", "test-token")
+    monkeypatch.setenv("STORAGE_KV_REST_API_TOKEN", "test-token")
     monkeypatch.setenv("TELEGRAM_CLIENT_ID", "test-client")
     monkeypatch.setenv("TELEGRAM_CLIENT_SECRET", "test-secret")
     monkeypatch.setenv(
