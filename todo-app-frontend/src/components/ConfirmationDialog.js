@@ -16,7 +16,7 @@ function ConfirmationDialog({
   onClose,
 }) {
   const [pending, setPending] = useState(false);
-  const confirmRef = useRef(null);
+  const cancelRef = useRef(null);
 
   useEffect(() => {
     if (!open) {
@@ -25,7 +25,7 @@ function ConfirmationDialog({
 
     const previousActiveElement = document.activeElement;
     document.body.style.overflow = 'hidden';
-    confirmRef.current?.focus();
+    cancelRef.current?.focus();
 
     const handleKeyDown = (event) => {
       if (event.key === 'Escape' && !pending) {
@@ -57,7 +57,7 @@ function ConfirmationDialog({
       await onConfirm();
       setPending(false);
       onClose();
-    } catch (error) {
+    } catch {
       setPending(false);
     }
   };
@@ -91,6 +91,7 @@ function ConfirmationDialog({
 
         <div className="confirm-dialog-actions">
           <button
+            ref={cancelRef}
             className="confirm-cancel-button"
             type="button"
             disabled={pending}
@@ -100,7 +101,6 @@ function ConfirmationDialog({
           </button>
 
           <button
-            ref={confirmRef}
             className={danger ? 'confirm-submit-button danger' : 'confirm-submit-button'}
             type="button"
             disabled={pending}
