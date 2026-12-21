@@ -1,19 +1,30 @@
 import React from 'react';
 
-function LoadingScreen() {
+function LoadingScreen({ error = null, onRetry = null }) {
+  if (error) {
+    return (
+      <main className="loading-screen">
+        <section className="loading-error-panel" role="alert">
+          <span className="loading-error-mark">!</span>
+          <p className="eyebrow">TASKTRACKER</p>
+          <h1>Не удалось загрузить рабочее пространство</h1>
+          <p>{error}</p>
+          <button
+            className="action-button primary"
+            type="button"
+            onClick={onRetry}
+          >
+            Повторить попытку
+          </button>
+        </section>
+      </main>
+    );
+  }
+
   return (
-    <main className="loading-screen">
-      <div className="loading-brand">
-        <span className="brand-mark" aria-hidden="true">
-          <span />
-          <span />
-        </span>
-        <span className="brand-name">tasktracker</span>
-      </div>
-      <div className="loading-progress">
-        <span />
-      </div>
-      <p>Подготавливаем ваше пространство</p>
+    <main className="loading-screen" aria-live="polite">
+      <div className="loading-spinner" />
+      <p>Загружаем TaskTracker...</p>
     </main>
   );
 }
