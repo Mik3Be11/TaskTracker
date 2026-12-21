@@ -139,3 +139,25 @@ HTTP-запрос проходит через Router → Service → Repository.
 ## Кэширование
 
 Redis используется только как кэш, PostgreSQL остаётся источником истины. Если Redis недоступен, чтение и изменение данных продолжают работать через PostgreSQL; неудачные операции кэша записываются в лог, но не прерывают основной запрос.
+
+
+## Automated checks
+
+GitHub Actions runs backend compilation and service-level tests, then builds the React frontend for every push to `wip/telegram-oidc` and `main`, and for pull requests into `main`.
+
+To run backend checks locally:
+
+```powershell
+cd todo-app-backend
+python -m pip install -r requirements-dev.txt
+python -m compileall -q app migrations
+python -m pytest -q
+```
+
+To build the frontend locally:
+
+```powershell
+cd todo-app-frontend
+npm ci
+npm run build
+```
