@@ -192,11 +192,14 @@ function TeamPage() {
       });
 
       const inviteUrl = new URL(
-        `/invitations/accept?token=${encodeURIComponent(response.data.token)}`,
+        '/invitations/accept',
         window.location.origin
-      ).toString();
+      );
+      inviteUrl.hash = new URLSearchParams({
+        token: response.data.token,
+      }).toString();
 
-      setCreatedInviteLink(inviteUrl);
+      setCreatedInviteLink(inviteUrl.toString());
       setMessage('Приглашение создано');
 
       await loadTeam();
