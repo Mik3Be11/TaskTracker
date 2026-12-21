@@ -21,7 +21,7 @@ TaskTracker — приложение для личного и командног
 | Backend | Python 3.12, FastAPI, Pydantic 2 |
 | ORM / migrations | SQLAlchemy 2, Alembic |
 | Database | PostgreSQL |
-| Cache | Redis локально, Upstash Redis REST в production |
+| Cache | Redis локально, Upstash Redis REST в production; без Redis кэш отключается |
 | Authentication | Telegram OIDC, Authlib, HttpOnly session cookie |
 | Hosting | Vercel Services |
 
@@ -123,7 +123,7 @@ HTTP-запрос проходит через Router → Service → Repository.
 Для production требуются:
 
 - PostgreSQL — например, Neon через Vercel Marketplace.
-- Redis — например, Upstash Redis через Vercel Marketplace.
+- Redis — опционально: например, Upstash Redis через Vercel Marketplace. Без Redis backend работает напрямую с PostgreSQL.
 - Telegram OIDC client ID и secret.
 - Уникальный `OIDC_SESSION_SECRET`.
 - `FRONTEND_URL` — основной адрес приложения.
@@ -143,7 +143,7 @@ Redis используется только как кэш, PostgreSQL остаё
 
 ## Automated checks
 
-GitHub Actions runs backend compilation and service-level tests, then builds the React frontend for every push to `wip/telegram-oidc` and `main`, and for pull requests into `main`.
+GitHub Actions runs Python compilation, applies the Alembic chain to an ephemeral PostgreSQL instance, verifies the legacy-data workspace backfill, runs service-level tests, and builds the React frontend for pushes to `wip/telegram-oidc` and `main` and pull requests into `main`.
 
 To run backend checks locally:
 
