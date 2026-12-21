@@ -74,14 +74,17 @@ class CategoryService:
             category_create: CategoryCreateSchema,
             workspace_id: str,
     ) -> CategorySchema:
-        category_orm = self.category_repository.create_category(
-            name=category_create.name,
-            workspace_id=workspace_id,
-        )
-        self.db.commit()
-        self.cache.delete(self._get_cache_key(workspace_id))
-
-        return CategorySchema.model_validate(category_orm)
+        try:
+            category_orm = self.category_repository.create_category(
+                name=category_create.name,
+                workspace_id=workspace_id,
+            )
+            self.db.commit()
+            self.cache.delete(self._get_cache_key(workspace_id))
+            return CategorySchema.model_validate(category_orm)
+        except Exception:
+            self.db.rollback()
+            raise
 
     def update_category(
             self,
@@ -89,34 +92,45 @@ class CategoryService:
             category_update: CategoryUpdateSchema,
             workspace_id: str,
     ) -> CategorySchema:
-        category_for_update = self.category_repository.get_category_by_id(
-            category_id=category_id,
-            workspace_id=workspace_id,
-        )
-        if not category_for_update:
-            raise CategoryNotFound(f"Категория с id {category_id} не найдена")
+        try:
+            category_for_update = self.category_repository.get_category_by_id(
+                category_id=category_id,
+                workspace_id=workspace_id,
+            )
+            if category_for_update is None:
+                raise CategoryNotFound(
+                    f"Категория с id {category_id} не найдена"
+                )
 
-        if category_update.name is not None:
-            category_for_update.name = category_update.name
+            if category_update.name is not None:
+                category_for_update.name = category_update.name
 
-        self.db.commit()
-        self.cache.delete(self._get_cache_key(workspace_id))
-
-        return CategorySchema.model_validate(category_for_update)
+            self.db.commit()
+            self.cache.delete(self._get_cache_key(workspace_id))
+            return CategorySchema.model_validate(category_for_update)
+        except Exception:
+            self.db.rollback()
+            raise
 
     def delete_category(
             self,
             category_id: str,
             workspace_id: str,
     ) -> None:
-        category_for_delete = self.category_repository.get_category_by_id(
-            category_id=category_id,
-            workspace_id=workspace_id,
-        )
-        if not category_for_delete:
-            raise CategoryNotFound(f"Категория с id {category_id} не найдена")
+        try:
+            category_for_delete = self.category_repository.get_category_by_id(
+                category_id=category_id,
+                workspace_id=workspace_id,
+            )
+            if category_for_delete is None:
+                raise CategoryNotFound(
+                    f"Категория с id {category_id} не найдена"
+                )
 
-        self.category_repository.delete_category(category_for_delete)
-        self.db.commit()
-        self.cache.delete(self._get_cache_key(workspace_id))
-        self.cache.delete(f"{self.task_cache_key}:{workspace_id}")
+            self.category_repository.delete_category(category_for_delete)
+            self.db.commit()
+            self.cache.delete(self._get_cache_key(workspace_id))
+            self.cache.delete(f"{self.task_cache_key}:{workspace_id}")
+        except Exception:
+            self.db.rollback()
+            raise
