@@ -8,7 +8,6 @@ from sqlalchemy.orm import Session
 from app.cache.redis_cache import RedisCacheBackend
 from app.core.security import SESSION_COOKIE_NAME, hash_session_token
 from app.db.session import get_db
-from app.models.task import TaskORM
 from app.models.user import UserORM
 from app.models.user_session import UserSessionORM
 from app.services.category import CategoryService
@@ -56,7 +55,7 @@ def get_current_user(
             detail="Authentication required",
         )
     user_session = db.scalars(
-        select(TaskORM).where(
+        select(UserSessionORM).where(
             UserSessionORM.token_hash == hash_session_token(raw_token),
             UserSessionORM.revoked_at.is_(None),
             UserSessionORM.expires_at > datetime.now(UTC),
