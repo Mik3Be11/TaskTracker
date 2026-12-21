@@ -1,8 +1,11 @@
 from urllib.parse import urlsplit
 
-from fastapi import FastAPI, Request
+from fastapi import Depends, FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from sqlalchemy import text
+from sqlalchemy.exc import SQLAlchemyError
+from sqlalchemy.orm import Session
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.api.routers.auth import router as auth_router
@@ -11,6 +14,8 @@ from app.api.routers.invitation import router as invitation_router
 from app.api.routers.task import router as task_router
 from app.api.routers.workspace import router as workspace_router
 from app.core.config import get_settings
+from app.api.dependencies import get_cache_backend
+from app.db.session import get_db
 
 
 settings = get_settings()
@@ -104,3 +109,38 @@ async def validate_request_origin(
 @app.get("/health", tags=["Health"])
 def health_check() -> dict[str, str]:
     return {"status": "ok"}
+
+
+@app.get("/health/ready", tags=["Health"])
+def readiness_check(
+        db: Session = Depends(get_db),
+        cache=Depends(get_cache_backend),
+) -> JSONResponse:
+    try:
+        db.execute(text("SELECT 1"))
+    except SQLAlchemyError:
+        return JSONResponse(
+            status_code=503,
+            content={
+                "status": "not_ready",
+                "database": "unavailable",
+                "cache": "unknown",
+            },
+        )
+
+    cache_status = "ok"
+    try:
+        cache.redis.ping()
+    except Exception:
+        cache_status = "degraded"
+
+    return JSONResponse(
+        status_code=200,
+        content={
+            "status": "ready" if cache_status == "ok" else "degraded",
+            "database": "ok",
+            "cache": cache_status,
+        },
+    )
+
+
