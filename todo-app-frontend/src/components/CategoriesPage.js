@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api } from '../api/client';
 import { useApp } from '../context/AppContext';
@@ -38,23 +38,35 @@ function CategoriesPage() {
 
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const loadRequestId = useRef(0);
 
 
   const loadCategories = useCallback(async () => {
+    const requestId = ++loadRequestId.current;
     setLoading(true);
     setError('');
 
     try {
       const response = await api.get('/categories');
 
+      if (requestId !== loadRequestId.current) {
+        return;
+      }
+
       setCategories(
         Array.isArray(response.data) ? response.data : []
       );
     } catch (requestError) {
+      if (requestId !== loadRequestId.current) {
+        return;
+      }
+
       setError(getErrorText(requestError));
       setCategories([]);
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestId.current) {
+        setLoading(false);
+      }
     }
   }, []);
 

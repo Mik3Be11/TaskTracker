@@ -1,59 +1,141 @@
 # TaskTracker
 
-Приложение для управления задачами и категориями.
+TaskTracker — приложение для личного и командного управления задачами. У пользователя может быть несколько рабочих пространств: личное и групповые. Доступ к данным и действиям определяется ролью участника на backend.
 
-## Стек
+## Возможности
 
-- Frontend: React, JavaScript
-- Backend: Python, FastAPI, SQLAlchemy, Pydantic
-- База данных: PostgreSQL
-- Кэш: Redis
-- Запуск: Docker Compose
+- Вход и регистрация через Telegram OpenID Connect.
+- Личные и групповые рабочие пространства с переключением между ними.
+- Роли `owner`, `manager` и `member`.
+- Приглашения в команду по одноразовым ссылкам с ограниченным сроком действия.
+- Управление участниками, ролями и владением группой.
+- Задачи с описанием, приоритетом, сроком, категорией и исполнителем.
+- Поиск, фильтры и постраничная загрузка задач.
+- Изолированный Redis-кэш для каждого рабочего пространства.
 
-## Запуск
+## Технологии
 
-Нужен Docker Desktop с Docker Compose.
+| Часть | Технологии |
+|---|---|
+| Frontend | React 19, Create React App, Axios |
+| Backend | Python 3.12, FastAPI, Pydantic 2 |
+| ORM / migrations | SQLAlchemy 2, Alembic |
+| Database | PostgreSQL |
+| Cache | Redis локально, Upstash Redis REST в production |
+| Authentication | Telegram OIDC, Authlib, HttpOnly session cookie |
+| Hosting | Vercel Services |
 
-Создай `.env` из шаблона:
+## Локальный запуск
+
+### Требования
+
+- Docker Desktop с Docker Compose.
+- Telegram OAuth application credentials для проверки авторизации.
+- Git — для получения проекта.
+
+### 1. Подготовить окружение
+
+В PowerShell из корня проекта:
 
 ```powershell
 Copy-Item .env.example .env
 ```
 
-Запусти приложение:
+Заполни в `.env`:
 
-```bash
-docker compose up -d --build
+- `POSTGRES_PASSWORD` — локальный пароль PostgreSQL.
+- `DATABASE_URL` — строка подключения к сервису `db` в Docker Compose. Для psycopg 3 используй схему `postgresql+psycopg://`.
+- `TELEGRAM_CLIENT_ID` и `TELEGRAM_CLIENT_SECRET` — credentials Telegram OIDC.
+- `OIDC_SESSION_SECRET` — случайный секрет для временной OAuth-сессии. Сгенерировать можно командой:
+
+```powershell
+python -c "import secrets; print(secrets.token_urlsafe(48))"
 ```
 
-## Адреса
+Локальные значения по умолчанию в шаблоне направляют frontend на `http://localhost:3000`, backend — на `http://localhost:8080`, PostgreSQL и Redis — на соответствующие Docker-сервисы.
+
+### 2. Запустить инфраструктуру
+
+```powershell
+docker compose up -d db redis
+```
+
+### 3. Применить миграции
+
+```powershell
+docker compose run --rm backend alembic upgrade head
+```
+
+Миграции не выполняются автоматически при запуске приложения: это позволяет управлять изменениями схемы отдельно от запуска API.
+
+**Перенос старых записей.** Если в существующей базе есть задачи или категории, у которых ещё нет `workspace_id`, миграция потребует `LEGACY_DATA_OWNER_TELEGRAM_SUB`. Укажи Telegram subject конкретного пользователя, которому должны принадлежать старые данные. Не назначай владельца автоматически по принципу «первый вошедший пользователь». Если старых записей нет, переменная не требуется.
+
+### 4. Запустить приложение
+
+```powershell
+docker compose up -d --build backend frontend
+```
+
+Адреса локального приложения:
 
 | Сервис | Адрес |
 |---|---|
 | Frontend | http://localhost:3000 |
-| Backend | http://localhost:8080 |
+| Backend health | http://localhost:8080/health |
 | Swagger | http://localhost:8080/docs |
+| OpenAPI | http://localhost:8080/openapi.json |
 
-## Как устроен backend
+Для остановки:
 
-Запрос проходит через Router, Service и Repository.
-
-- PostgreSQL хранит задачи и категории.
-- Redis кэширует их списки на один час.
-- После изменения данных соответствующий ключ кэша удаляется.
-
-PostgreSQL — основное хранилище. При недоступности Redis backend получает данные непосредственно из базы.
-
-## API
-
-Два ресурса: `/tasks` и `/categories`.
-
-Для каждого доступны создание, получение списка, изменение и удаление записей. Полные схемы запросов и ответов находятся в Swagger.
-
-## Остановка
-
-```bash
+```powershell
 docker compose down
 ```
 
-Данные PostgreSQL сохраняются в Docker Volume. Команда `docker compose down -v` также удаляет этот том и данные в нём.
+Данные PostgreSQL хранятся в Docker volume. `docker compose down -v` удаляет volume и все данные в нём.
+
+## Архитектура backend
+
+HTTP-запрос проходит через Router → Service → Repository. Router получает пользователя и выбранное рабочее пространство через FastAPI dependencies. Service применяет бизнес-правила и проверяет роли. Repository выполняет запросы SQLAlchemy.
+
+Каждый запрос к задачам и категориям ограничивается `workspace_id`. Сам по себе переданный клиентом ID пространства не даёт доступ: backend проверяет запись пользователя в `workspace_members`.
+
+Сессионный токен хранится в браузере только в HttpOnly cookie. В базе данных сохраняется его SHA-256-хеш. OAuth state хранится отдельно во временной подписанной cookie.
+
+## Основные API-маршруты
+
+| Ресурс | Маршруты |
+|---|---|
+| Профиль | `GET /auth/me`, `PATCH /auth/me`, `POST /auth/logout` |
+| Telegram OAuth | `GET /auth/telegram/login`, `GET /auth/telegram/callback` |
+| Задачи | `GET /tasks`, `GET /tasks/summary`, `POST /tasks`, `PATCH /tasks/{id}`, `DELETE /tasks/{id}` |
+| Категории | `GET /categories`, `POST /categories`, `PATCH /categories/{id}`, `DELETE /categories/{id}` |
+| Пространства | `GET /workspaces`, `POST /workspaces`, `PATCH /workspaces/current`, `DELETE /workspaces/current` |
+| Участники | `GET /workspaces/members`, `PATCH /workspaces/members/{user_id}`, `DELETE /workspaces/members/{user_id}` |
+| Команда | `POST /workspaces/leave`, `POST /workspaces/transfer-ownership` |
+| Приглашения | `POST /invitations`, `GET /invitations`, `DELETE /invitations/{id}`, `POST /invitations/accept` |
+
+Для запросов к пространственно-зависимым ресурсам frontend передаёт `X-Workspace-ID`. Если заголовок отсутствует, backend использует личное пространство пользователя.
+
+## Развёртывание на Vercel
+
+Проект использует два Vercel Services в одном deployment: React frontend и FastAPI backend. Маршрут `/api/*` направляется в backend, остальные запросы — во frontend. Vercel Services находится в Beta.
+
+Для production требуются:
+
+- PostgreSQL — например, Neon через Vercel Marketplace.
+- Redis — например, Upstash Redis через Vercel Marketplace.
+- Telegram OIDC client ID и secret.
+- Уникальный `OIDC_SESSION_SECRET`.
+- `FRONTEND_URL` — основной адрес приложения.
+- `TELEGRAM_REDIRECT_URI` — `https://<домен>/api/auth/telegram/callback`.
+- `API_ROOT_PATH=/api`.
+- `SESSION_COOKIE_SECURE=true`.
+- `CORS_ALLOWED_ORIGINS` — точные адреса разрешённых frontend.
+
+При подключении PostgreSQL используй pooled connection string и драйвер psycopg 3. Для Upstash приложение использует REST URL и token; локальный Docker Redis остаётся доступен через `REDIS_URL`.
+
+Миграции запускаются отдельно после подключения базы данных. Если в базе есть старые записи без рабочего пространства, сначала назначь их владельца через `LEGACY_DATA_OWNER_TELEGRAM_SUB`.
+
+## Кэширование
+
+Redis используется только как кэш, PostgreSQL остаётся источником истины. Если Redis недоступен, чтение и изменение данных продолжают работать через PostgreSQL; неудачные операции кэша записываются в лог, но не прерывают основной запрос.

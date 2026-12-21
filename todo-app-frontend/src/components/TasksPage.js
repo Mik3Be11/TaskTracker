@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { api } from '../api/client';
 import { useApp } from '../context/AppContext';
@@ -108,6 +108,12 @@ function TasksPage() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
 
+  const requestSequence = useRef({
+    tasks: 0,
+    summary: 0,
+    reference: 0,
+  });
+
 
   const categoryMap = useMemo(
     () => new Map(categories.map((category) => [category.id, category.name])),
@@ -173,6 +179,7 @@ function TasksPage() {
 
 
   const loadTasks = useCallback(async (filterValues = appliedFilters) => {
+    const requestId = ++requestSequence.current.tasks;
     setLoading(true);
     setError('');
 
@@ -181,35 +188,58 @@ function TasksPage() {
         params: buildQueryParams(filterValues),
       });
 
+      if (requestId !== requestSequence.current.tasks) {
+        return;
+      }
+
       const result = Array.isArray(response.data) ? response.data : [];
       setTasks(result);
       setHasMore(result.length === PAGE_SIZE);
     } catch (requestError) {
+      if (requestId !== requestSequence.current.tasks) {
+        return;
+      }
+
       setError(getErrorText(requestError));
       setTasks([]);
       setHasMore(false);
     } finally {
-      setLoading(false);
+      if (requestId === requestSequence.current.tasks) {
+        setLoading(false);
+      }
     }
   }, [appliedFilters, buildQueryParams]);
 
 
   const loadSummary = useCallback(async () => {
+    const requestId = ++requestSequence.current.summary;
+
     try {
       const response = await api.get('/tasks/summary');
-      setSummary(response.data || EMPTY_SUMMARY);
+
+      if (requestId === requestSequence.current.summary) {
+        setSummary(response.data || EMPTY_SUMMARY);
+      }
     } catch (requestError) {
-      setError(getErrorText(requestError));
+      if (requestId === requestSequence.current.summary) {
+        setError(getErrorText(requestError));
+      }
     }
   }, []);
 
 
   const loadReferenceData = useCallback(async () => {
+    const requestId = ++requestSequence.current.reference;
+
     try {
       const [categoriesResponse, membersResponse] = await Promise.all([
         api.get('/categories'),
         api.get('/workspaces/members'),
       ]);
+
+      if (requestId !== requestSequence.current.reference) {
+        return;
+      }
 
       setCategories(
         Array.isArray(categoriesResponse.data) ? categoriesResponse.data : []
@@ -219,7 +249,9 @@ function TasksPage() {
         Array.isArray(membersResponse.data) ? membersResponse.data : []
       );
     } catch (requestError) {
-      setError(getErrorText(requestError));
+      if (requestId === requestSequence.current.reference) {
+        setError(getErrorText(requestError));
+      }
     }
   }, []);
 

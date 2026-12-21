@@ -90,8 +90,16 @@ def get_settings() -> Settings:
             "must be configured together"
         )
 
+    database_url = _get_required_env("DATABASE_URL")
+    if database_url.startswith("postgres://"):
+        database_url = "postgresql+psycopg://" + database_url[len("postgres://"):]
+    elif database_url.startswith("postgresql://"):
+        database_url = "postgresql+psycopg://" + database_url[len("postgresql://"):]
+
+    is_vercel = os.getenv("VERCEL") == "1"
+
     return Settings(
-        database_url=_get_required_env("DATABASE_URL"),
+        database_url=database_url,
 
         redis_url=os.getenv(
             "REDIS_URL",
@@ -130,9 +138,12 @@ def get_settings() -> Settings:
 
         session_cookie_secure=_get_bool_env(
             "SESSION_COOKIE_SECURE",
-            default=False,
+            default=is_vercel,
         ),
-        api_root_path=os.getenv("API_ROOT_PATH", "").strip().rstrip("/"),
+        api_root_path=os.getenv(
+            "API_ROOT_PATH",
+            "/api" if is_vercel else "",
+        ).strip().rstrip("/"),
         upstash_redis_rest_url=upstash_url,
         upstash_redis_rest_token=upstash_token,
     )

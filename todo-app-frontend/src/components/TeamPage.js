@@ -1,6 +1,7 @@
 import React, {
   useCallback,
   useEffect,
+  useRef,
   useState,
 } from 'react';
 
@@ -68,12 +69,16 @@ function TeamPage() {
 
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
+  const loadRequestId = useRef(0);
 
 
   const loadTeam = useCallback(async () => {
+    const requestId = ++loadRequestId.current;
+
     if (!isGroup || !currentWorkspaceId) {
       setMembers([]);
       setInvitations([]);
+      setLoading(false);
       return;
     }
 
@@ -82,6 +87,10 @@ function TeamPage() {
 
     try {
       const membersResponse = await api.get('/workspaces/members');
+
+      if (requestId !== loadRequestId.current) {
+        return;
+      }
 
       setMembers(
         Array.isArray(membersResponse.data)
@@ -92,6 +101,10 @@ function TeamPage() {
       if (canManageTeam) {
         const invitationsResponse = await api.get('/invitations');
 
+        if (requestId !== loadRequestId.current) {
+          return;
+        }
+
         setInvitations(
           Array.isArray(invitationsResponse.data)
             ? invitationsResponse.data
@@ -101,9 +114,13 @@ function TeamPage() {
         setInvitations([]);
       }
     } catch (requestError) {
-      setError(getErrorText(requestError));
+      if (requestId === loadRequestId.current) {
+        setError(getErrorText(requestError));
+      }
     } finally {
-      setLoading(false);
+      if (requestId === loadRequestId.current) {
+        setLoading(false);
+      }
     }
   }, [isGroup, currentWorkspaceId, canManageTeam]);
 
@@ -117,6 +134,13 @@ function TeamPage() {
 
     loadTeam();
   }, [loadTeam]);
+
+
+  useEffect(() => {
+    if (!isOwner && invitationRole === 'manager') {
+      setInvitationRole('member');
+    }
+  }, [isOwner, invitationRole]);
 
 
   const groupWorkspaces = workspaces.filter(
