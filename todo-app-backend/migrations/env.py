@@ -23,11 +23,19 @@ if config.config_file_name is not None:
 
 
 def get_database_url() -> str:
-    database_url = os.getenv("DATABASE_URL")
+    # Neon exposes DATABASE_URL through PgBouncer for runtime queries and
+    # DATABASE_URL_UNPOOLED for schema migrations. Allow an explicit override
+    # for local/CI workflows, then fall back to the existing DATABASE_URL.
+    database_url = (
+        os.getenv("MIGRATIONS_DATABASE_URL")
+        or os.getenv("DATABASE_URL_UNPOOLED")
+        or os.getenv("DATABASE_URL")
+    )
 
     if not database_url or not database_url.strip():
         raise RuntimeError(
-            "DATABASE_URL is required to run database migrations"
+            "DATABASE_URL or DATABASE_URL_UNPOOLED is required "
+            "to run database migrations"
         )
 
     database_url = database_url.strip()
