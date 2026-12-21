@@ -66,6 +66,9 @@ async def telegram_callback(
             detail="Invalid token issuer",
         )
 
+    # Authlib has validated the OIDC state and nonce; discard temporary data.
+    request.session.clear()
+
     try:
         user, raw_session_token = AuthService(db).login_with_telegram(claims)
     except ValueError as exc:
