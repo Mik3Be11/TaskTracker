@@ -78,6 +78,15 @@ function App() {
   }
 
 
+  if (user && error) {
+    return (
+      <LoadingScreen
+        error={error}
+        onRetry={loadApp}
+      />
+    );
+  }
+
   if (!user) {
     return (
       <LoginPage
