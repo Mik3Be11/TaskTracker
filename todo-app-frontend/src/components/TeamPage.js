@@ -670,15 +670,17 @@ function TeamPage() {
                           </small>
                         </div>
 
-                        <button
-                          className="text-button danger"
-                          type="button"
-                          onClick={() => {
-                            handleRevokeInvitation(invitation);
-                          }}
-                        >
-                          Отозвать
-                        </button>
+                        {(isOwner || invitation.invited_by_id === user?.id) && (
+                          <button
+                            className="text-button danger"
+                            type="button"
+                            onClick={() => {
+                              handleRevokeInvitation(invitation);
+                            }}
+                          >
+                            Отозвать
+                          </button>
+                        )}
                       </article>
                     ))}
                   </div>
