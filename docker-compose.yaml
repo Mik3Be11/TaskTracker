@@ -53,5 +53,24 @@ services:
       timeout: 3s
       retries: 5
 
+  auth-tunnel:
+    build: ./todo-app-backend
+    command: [ "uvicorn", "app.auth_tunnel:app", "--host", "0.0.0.0", "--port", "8090" ]
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      TELEGRAM_CLIENT_ID: ${TELEGRAM_CLIENT_ID}
+      TELEGRAM_CLIENT_SECRET: ${TELEGRAM_CLIENT_SECRET}
+      TELEGRAM_REDIRECT_URI: ${AUTH_TUNNEL_REDIRECT_URI:-http://localhost:8090/auth/telegram/callback}
+      FRONTEND_URL: ${FRONTEND_URL}
+      OIDC_SESSION_SECRET: ${OIDC_SESSION_SECRET}
+      SESSION_COOKIE_SECURE: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./todo-app-backend:/app
+
 volumes:
   postgres_data:
