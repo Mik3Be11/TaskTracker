@@ -4,6 +4,7 @@ from app.api.dependencies import (
     get_current_user,
     get_current_workspace,
     get_workspace_service,
+    require_workspace_manager,
     require_workspace_owner,
 )
 from app.models.user import UserORM
