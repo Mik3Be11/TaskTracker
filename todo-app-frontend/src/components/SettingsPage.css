@@ -1,41 +1,35 @@
 .settings-page {
   display: grid;
-  gap: 22px;
-}
-
-.settings-overview h1 {
-  margin: 4px 0 8px;
-  font-size: clamp(1.8rem, 3vw, 2.4rem);
+  gap: 24px;
 }
 
 .settings-card {
-  padding: 22px;
+  padding: 22px 24px;
   border: 1px solid var(--line);
-  border-radius: 18px;
-  background: var(--panel);
-  box-shadow: var(--shadow);
+  border-radius: 12px;
+  background: var(--surface);
 }
 
 .settings-profile {
   display: flex;
   align-items: center;
-  gap: 14px;
-  margin-bottom: 22px;
+  gap: 13px;
+  margin: 2px 0 22px;
 }
 
 .settings-avatar {
-  width: 54px;
-  height: 54px;
-  flex-shrink: 0;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
   display: grid;
   place-items: center;
   overflow: hidden;
-  border: 1px solid var(--brand);
+  border: 1px solid #dce5d7;
   border-radius: 50%;
-  background: #352a1d;
-  color: var(--brand-hover);
-  font-weight: 800;
-  font-size: 1.2rem;
+  background: #edf3e3;
+  color: var(--pine);
+  font-size: 15px;
+  font-weight: 700;
 }
 
 .settings-avatar img {
@@ -46,69 +40,69 @@
 
 .settings-profile-details {
   display: grid;
-  gap: 5px;
+  gap: 4px;
+}
+
+.settings-profile-details strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
 }
 
 .settings-profile-details span {
-  color: var(--text-muted);
-  font-size: 0.86rem;
+  color: var(--muted);
+  font-size: 11px;
 }
 
 .settings-card .field-group {
-  max-width: 600px;
-}
-
-.settings-card .field-group input {
-  width: 100%;
-  padding: 11px 12px;
-  border: 1px solid var(--line);
-  border-radius: 11px;
-  background: #18130f;
-  color: var(--text-main);
-  font: inherit;
-}
-
-.settings-card .field-group input:focus {
-  outline: none;
-  border-color: var(--brand);
-  box-shadow: 0 0 0 3px rgba(185, 139, 67, 0.15);
+  max-width: 550px;
 }
 
 .settings-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 10px;
-  margin-top: 16px;
+  gap: 9px;
+  margin-top: 15px;
 }
 
 .workspace-settings-info {
   display: flex;
   flex-wrap: wrap;
-  gap: 26px;
-  margin-bottom: 22px;
+  gap: 34px;
+  margin: 0 0 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
 }
 
 .workspace-settings-info > div {
   display: grid;
-  gap: 6px;
+  gap: 5px;
 }
 
 .workspace-settings-info span {
-  color: var(--text-muted);
-  font-size: 0.82rem;
+  color: var(--muted);
+  font-size: 10px;
 }
 
 .workspace-settings-info strong {
-  text-transform: capitalize;
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 .settings-readonly {
-  color: var(--text-muted);
-  font-size: 0.9rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
 }
 
 @media (max-width: 600px) {
   .settings-card {
-    padding: 16px;
+    padding: 18px 15px;
+  }
+
+  .workspace-settings-info {
+    gap: 20px;
   }
 }
