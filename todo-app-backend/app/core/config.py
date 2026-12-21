@@ -40,6 +40,7 @@ class Settings:
     redis_url: str
 
     cache_ttl_seconds: int
+    cache_key_prefix: str
     cache_tasks_key: str
     cache_categories_key: str
 
@@ -125,6 +126,25 @@ def get_settings() -> Settings:
         database_url = "postgresql+psycopg://" + database_url[len("postgresql://"):]
 
     is_vercel = os.getenv("VERCEL") == "1"
+    cache_namespace = (
+        os.getenv("CACHE_NAMESPACE", "tasktracker").strip().strip(":")
+        or "tasktracker"
+    )
+    if is_vercel:
+        runtime_environment = (
+            os.getenv("VERCEL_ENV", "preview").strip().lower()
+            or "preview"
+        )
+        cache_key_prefix = f"{cache_namespace}:{runtime_environment}"
+        if runtime_environment != "production":
+            branch = (
+                os.getenv("VERCEL_GIT_COMMIT_REF")
+                or os.getenv("VERCEL_URL")
+                or "preview"
+            ).strip()
+            cache_key_prefix = f"{cache_key_prefix}:{branch}"
+    else:
+        cache_key_prefix = f"{cache_namespace}:local"
 
     return Settings(
         database_url=database_url,
@@ -135,6 +155,7 @@ def get_settings() -> Settings:
         ),
 
         cache_ttl_seconds=cache_ttl_seconds,
+        cache_key_prefix=cache_key_prefix,
         cache_tasks_key=os.getenv(
             "CACHE_TASKS_KEY",
             "cache:tasks_list",

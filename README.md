@@ -138,7 +138,7 @@ HTTP-запрос проходит через Router → Service → Repository.
 
 ## Кэширование
 
-Redis используется как кэш, PostgreSQL остаётся источником истины. В production для Redis подключается Upstash через Vercel Marketplace. Backend использует REST-клиент Upstash, подходящий для serverless runtime. При временной недоступности Redis чтение и изменение данных продолжают работать через PostgreSQL; ошибки операций кэша записываются в лог, но не прерывают основной запрос.
+Redis используется как кэш, PostgreSQL остаётся источником истины. В production для Redis подключается Upstash через Vercel Marketplace. Backend использует REST-клиент Upstash, подходящий для serverless runtime. Ключи разделяются по окружению и Git-ветке, а внутри каждого окружения — по `workspace_id`, поэтому Preview и Production не используют общие записи кэша даже при одном Redis database. При временной недоступности Redis чтение и изменение данных продолжают работать через PostgreSQL; ошибки операций кэша записываются в лог, но не прерывают основной запрос.
 
 
 ## Automated checks

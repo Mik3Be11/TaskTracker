@@ -22,6 +22,9 @@ def test_settings_accept_neon_storage_prefix_and_upstash_credentials(monkeypatch
     monkeypatch.setenv("OIDC_SESSION_SECRET", "test-session-secret")
     monkeypatch.setenv("SESSION_COOKIE_SECURE", "true")
     monkeypatch.setenv("CORS_ALLOWED_ORIGINS", "https://example.com")
+    monkeypatch.setenv("VERCEL", "1")
+    monkeypatch.setenv("VERCEL_ENV", "preview")
+    monkeypatch.setenv("VERCEL_GIT_COMMIT_REF", "wip/telegram-oidc")
 
     get_settings.cache_clear()
     try:
@@ -32,3 +35,4 @@ def test_settings_accept_neon_storage_prefix_and_upstash_credentials(monkeypatch
     assert settings.database_url.startswith("postgresql+psycopg://")
     assert settings.upstash_redis_rest_url == "https://example.upstash.io"
     assert settings.upstash_redis_rest_token == "test-token"
+    assert settings.cache_key_prefix == "tasktracker:preview:wip/telegram-oidc"

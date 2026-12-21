@@ -32,6 +32,7 @@ class RedisCacheBackend:
             cache_ttl_seconds: int | None = None,
             upstash_rest_url: str | None = None,
             upstash_rest_token: str | None = None,
+            key_prefix: str = "",
     ) -> None:
         if bool(upstash_rest_url) != bool(upstash_rest_token):
             raise ValueError(
@@ -39,6 +40,7 @@ class RedisCacheBackend:
             )
 
         self.cache_ttl_seconds = cache_ttl_seconds
+        self.key_prefix = key_prefix.strip(":")
 
         if upstash_rest_url and upstash_rest_token:
             self.redis = UpstashRedis(
@@ -55,10 +57,15 @@ class RedisCacheBackend:
                 decode_responses=True,
             )
 
+    def _build_key(self, key: str) -> str:
+        if not self.key_prefix:
+            return key
+        return f"{self.key_prefix}:{key}"
+
     def set(self, key: str, value: dict | list) -> None:
         try:
             self.redis.set(
-                key,
+                self._build_key(key),
                 json.dumps(value),
                 ex=self.cache_ttl_seconds,
             )
@@ -67,7 +74,7 @@ class RedisCacheBackend:
 
     def get(self, key: str) -> dict | list | None:
         try:
-            value = self.redis.get(key)
+            value = self.redis.get(self._build_key(key))
         except Exception:
             logger.exception("Redis cache read failed")
             return None
@@ -94,6 +101,6 @@ class RedisCacheBackend:
 
     def delete(self, key: str) -> None:
         try:
-            self.redis.delete(key)
+            self.redis.delete(self._build_key(key))
         except Exception:
             logger.exception("Redis cache deletion failed")

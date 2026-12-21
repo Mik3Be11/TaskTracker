@@ -29,6 +29,7 @@ def get_cache_backend() -> RedisCacheBackend:
         cache_ttl_seconds=settings.cache_ttl_seconds,
         upstash_rest_url=settings.upstash_redis_rest_url,
         upstash_rest_token=settings.upstash_redis_rest_token,
+        key_prefix=settings.cache_key_prefix,
     )
 
 def get_task_service(
