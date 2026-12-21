@@ -1,6 +1,6 @@
 from datetime import date
 
-from sqlalchemy import select
+from sqlalchemy import func, select
 from sqlalchemy.orm import Session
 
 from app.models.category import CategoryORM
@@ -30,34 +30,22 @@ class TaskRepository:
         )
 
         if completed is not None:
-            statement = statement.where(
-                TaskORM.completed == completed
-            )
+            statement = statement.where(TaskORM.completed == completed)
 
         if priority is not None:
-            statement = statement.where(
-                TaskORM.priority == priority
-            )
+            statement = statement.where(TaskORM.priority == priority)
 
         if assignee_id is not None:
-            statement = statement.where(
-                TaskORM.assignee_id == assignee_id
-            )
+            statement = statement.where(TaskORM.assignee_id == assignee_id)
 
         if category_id is not None:
-            statement = statement.where(
-                TaskORM.category_id == category_id
-            )
+            statement = statement.where(TaskORM.category_id == category_id)
 
         if due_before is not None:
-            statement = statement.where(
-                TaskORM.due_date <= due_before
-            )
+            statement = statement.where(TaskORM.due_date <= due_before)
 
         if due_after is not None:
-            statement = statement.where(
-                TaskORM.due_date >= due_after
-            )
+            statement = statement.where(TaskORM.due_date >= due_after)
 
         if search:
             statement = statement.where(
@@ -75,6 +63,25 @@ class TaskRepository:
         )
 
         return self.db.scalars(statement).all()
+
+    def get_task_summary(
+            self,
+            workspace_id: str,
+    ) -> tuple[int, int, int]:
+        statement = select(
+            func.count(TaskORM.id),
+            func.count(TaskORM.id).filter(
+                TaskORM.completed.is_(False)
+            ),
+            func.count(TaskORM.id).filter(
+                TaskORM.completed.is_(True)
+            ),
+        ).where(
+            TaskORM.workspace_id == workspace_id
+        )
+
+        total, active, completed = self.db.execute(statement).one()
+        return total, active, completed
 
     def get_task_by_id(
             self,

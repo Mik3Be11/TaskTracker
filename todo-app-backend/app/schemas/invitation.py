@@ -1,8 +1,7 @@
 from datetime import datetime
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, StringConstraints
-from typing import Annotated
 
 
 class InvitationCreateSchema(BaseModel):
@@ -26,6 +25,7 @@ class InvitationCreateResponse(BaseModel):
 class InvitationSchema(BaseModel):
     id: str
     workspace_id: str
+    invited_by_id: str
     role: Literal["manager", "member"]
     created_at: datetime
     expires_at: datetime

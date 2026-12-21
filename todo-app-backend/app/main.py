@@ -1,3 +1,5 @@
+from urllib.parse import urlsplit
+
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -10,7 +12,38 @@ from app.api.routers.task import router as task_router
 from app.api.routers.workspace import router as workspace_router
 from app.core.config import get_settings
 
+
 settings = get_settings()
+
+
+def _normalized_origin(value: str | None) -> str | None:
+    if not value:
+        return None
+
+    parsed = urlsplit(value.strip())
+    if not parsed.scheme or not parsed.netloc:
+        return None
+
+    return f"{parsed.scheme.lower()}://{parsed.netloc.lower()}"
+
+
+def _request_origin(request: Request) -> str | None:
+    forwarded_proto = request.headers.get("x-forwarded-proto")
+    forwarded_host = request.headers.get("x-forwarded-host")
+
+    scheme = (
+        forwarded_proto.split(",", 1)[0].strip()
+        if forwarded_proto
+        else request.url.scheme
+    )
+    host = (
+        forwarded_host.split(",", 1)[0].strip()
+        if forwarded_host
+        else request.headers.get("host", request.url.netloc)
+    )
+
+    return _normalized_origin(f"{scheme}://{host}")
+
 
 app = FastAPI(
     title="TaskTracker API",
@@ -42,26 +75,30 @@ app.include_router(category_router)
 app.include_router(workspace_router)
 app.include_router(invitation_router)
 
+
 @app.middleware("http")
 async def validate_request_origin(
         request: Request,
         call_next,
 ):
     if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
-        origin = request.headers.get("origin")
+        origin = _normalized_origin(request.headers.get("origin"))
 
-        if (
-            origin is not None
-            and origin.rstrip("/") not in settings.cors_allowed_origins
-        ):
-            return JSONResponse(
-                status_code=403,
-                content={
-                    "detail": "Request origin is not allowed",
-                },
-            )
+        if origin is not None:
+            allowed_origins = {
+                _normalized_origin(value)
+                for value in settings.cors_allowed_origins
+            }
+            allowed_origins.add(_request_origin(request))
+
+            if origin not in allowed_origins:
+                return JSONResponse(
+                    status_code=403,
+                    content={"detail": "Request origin is not allowed"},
+                )
 
     return await call_next(request)
+
 
 @app.get("/health", tags=["Health"])
 def health_check() -> dict[str, str]:

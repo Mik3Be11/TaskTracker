@@ -5,7 +5,12 @@ from fastapi import APIRouter, status, Depends, HTTPException, Query
 
 from app.api.dependencies import get_current_workspace, get_task_service
 from app.models.workspace_member import WorkspaceMemberORM
-from app.schemas.task import TaskCreateSchema, TaskUpdateSchema, TaskSchema
+from app.schemas.task import (
+    TaskCreateSchema,
+    TaskUpdateSchema,
+    TaskSchema,
+    TaskSummarySchema,
+)
 from app.services.task import (
     TaskService,
     TaskNotFound,
@@ -14,6 +19,16 @@ from app.services.task import (
 
 
 router = APIRouter(prefix="/tasks", tags=["Tasks"])
+
+
+@router.get("/summary", response_model=TaskSummarySchema)
+def read_task_summary(
+        current_membership: WorkspaceMemberORM = Depends(get_current_workspace),
+        task_service: TaskService = Depends(get_task_service),
+) -> TaskSummarySchema:
+    return task_service.get_summary(
+        workspace_id=current_membership.workspace_id
+    )
 
 
 @router.get("", response_model=list[TaskSchema])
@@ -98,7 +113,7 @@ def delete_task(
         task_service: TaskService = Depends(get_task_service),
 ) -> None:
     try:
-        return task_service.delete_task(
+        task_service.delete_task(
             task_id=task_id,
             workspace_id=current_membership.workspace_id,
             user_id=current_membership.user_id,

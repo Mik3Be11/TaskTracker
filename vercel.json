@@ -3,6 +3,7 @@
   "services": {
     "frontend": {
       "root": "todo-app-frontend",
+      "framework": "create-react-app",
       "rewrites": [
         {
           "source": "/(.*)",
@@ -12,7 +13,20 @@
     },
     "backend": {
       "root": "todo-app-backend",
-      "entrypoint": "app.main:app"
+      "framework": "fastapi",
+      "entrypoint": "app.main:app",
+      "routes": [
+        {
+          "src": "/api/(.*)",
+          "transforms": [
+            {
+              "type": "request.path",
+              "op": "set",
+              "args": "/$1"
+            }
+          ]
+        }
+      ]
     }
   },
   "rewrites": [

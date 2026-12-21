@@ -10,6 +10,7 @@ from app.schemas.task import (
     TaskCreateSchema,
     TaskUpdateSchema,
     TaskSchema,
+    TaskSummarySchema,
 )
 
 
@@ -38,6 +39,16 @@ class TaskService:
 
     def _get_cache_key(self, workspace_id: str) -> str:
         return f"{self.cache_key}:{workspace_id}"
+
+    def get_summary(self, workspace_id: str) -> TaskSummarySchema:
+        total, active, completed = self.task_repository.get_task_summary(
+            workspace_id=workspace_id
+        )
+        return TaskSummarySchema(
+            total=total,
+            active=active,
+            completed=completed,
+        )
 
     def list_tasks(
             self,
@@ -158,19 +169,12 @@ class TaskService:
                 raise TaskPermissionDenied(
                     "Members can create tasks assigned only to themselves"
                 )
-
             assignee_id = created_by_id
         else:
             assignee_id = task_create.assignee_id
 
-        self._validate_assignee(
-            workspace_id=workspace_id,
-            assignee_id=assignee_id,
-        )
-        self._validate_category(
-            workspace_id=workspace_id,
-            category_id=task_create.category_id,
-        )
+        self._validate_assignee(workspace_id, assignee_id)
+        self._validate_category(workspace_id, task_create.category_id)
 
         try:
             task_orm = self.task_repository.create_task(
@@ -183,10 +187,8 @@ class TaskService:
                 category_id=task_create.category_id,
                 assignee_id=assignee_id,
             )
-
             self.db.commit()
             self.cache.delete(self._get_cache_key(workspace_id))
-
             return TaskSchema.model_validate(task_orm)
         except Exception:
             self.db.rollback()
@@ -222,42 +224,29 @@ class TaskService:
         fields = task_update.model_fields_set
 
         if "assignee_id" in fields:
-            self._validate_assignee(
-                workspace_id=workspace_id,
-                assignee_id=task_update.assignee_id,
-            )
+            self._validate_assignee(workspace_id, task_update.assignee_id)
 
         if "category_id" in fields:
-            self._validate_category(
-                workspace_id=workspace_id,
-                category_id=task_update.category_id,
-            )
+            self._validate_category(workspace_id, task_update.category_id)
 
         if "title" in fields:
             task_for_update.title = task_update.title
-
         if "completed" in fields:
             task_for_update.completed = task_update.completed
-
         if "description" in fields:
             task_for_update.description = task_update.description
-
         if "due_date" in fields:
             task_for_update.due_date = task_update.due_date
-
         if "priority" in fields:
             task_for_update.priority = task_update.priority
-
         if "category_id" in fields:
             task_for_update.category_id = task_update.category_id
-
         if "assignee_id" in fields:
             task_for_update.assignee_id = task_update.assignee_id
 
         try:
             self.db.commit()
             self.cache.delete(self._get_cache_key(workspace_id))
-
             return TaskSchema.model_validate(task_for_update)
         except Exception:
             self.db.rollback()
@@ -278,10 +267,7 @@ class TaskService:
         if task_for_delete is None:
             raise TaskNotFound(f"Задача с id {task_id} не найдена")
 
-        if (
-            role == "member"
-            and task_for_delete.created_by_id != user_id
-        ):
+        if role == "member" and task_for_delete.created_by_id != user_id:
             raise TaskPermissionDenied(
                 "You can only delete tasks created by you"
             )

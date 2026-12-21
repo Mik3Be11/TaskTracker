@@ -37,10 +37,16 @@ class TaskSchema(BaseModel):
     description: str | None
     due_date: date | None
     priority: TaskPriority
-    workspace_id: str | None
-    created_by_id: str | None
+    workspace_id: str
+    created_by_id: str
     assignee_id: str | None
     category_id: str | None
+
+
+class TaskSummarySchema(BaseModel):
+    total: int
+    active: int
+    completed: int
 
 
 class TaskCreateSchema(BaseModel):

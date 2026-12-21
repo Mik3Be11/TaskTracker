@@ -50,6 +50,12 @@ class InvitationService:
                 "Managers can invite members only"
             )
 
+        workspace = self.invitation_repository.get_workspace(workspace_id)
+        if workspace is None or workspace.kind != "group":
+            raise InvitationPermissionDenied(
+                "Invitations are available only in group workspaces"
+            )
+
         token = secrets.token_urlsafe(32)
         token_hash = hash_invitation_token(token)
         expires_at = datetime.now(UTC) + INVITATION_LIFETIME
@@ -91,6 +97,7 @@ class InvitationService:
             InvitationSchema(
                 id=invitation.id,
                 workspace_id=invitation.workspace_id,
+                invited_by_id=invitation.invited_by_id,
                 role=invitation.role,
                 created_at=invitation.created_at,
                 expires_at=invitation.expires_at,
@@ -105,26 +112,30 @@ class InvitationService:
             user_id: str,
             user_role: str,
     ) -> None:
-        invitation = self.invitation_repository.get_by_id(
-            invitation_id=invitation_id,
-            workspace_id=workspace_id,
-        )
-
-        if (
-            invitation is None
-            or invitation.accepted_at is not None
-            or invitation.revoked_at is not None
-            or invitation.expires_at <= datetime.now(UTC)
-        ):
-            raise InvitationNotFound("Invitation not found")
-
-        if user_role == "manager" and invitation.invited_by_id != user_id:
-            raise InvitationPermissionDenied(
-                "Managers can revoke only their own invitations"
+        try:
+            invitation = self.invitation_repository.get_by_id(
+                invitation_id=invitation_id,
+                workspace_id=workspace_id,
             )
 
-        invitation.revoked_at = datetime.now(UTC)
-        self.db.commit()
+            if (
+                invitation is None
+                or invitation.accepted_at is not None
+                or invitation.revoked_at is not None
+                or invitation.expires_at <= datetime.now(UTC)
+            ):
+                raise InvitationNotFound("Invitation not found")
+
+            if user_role == "manager" and invitation.invited_by_id != user_id:
+                raise InvitationPermissionDenied(
+                    "Managers can revoke only their own invitations"
+                )
+
+            invitation.revoked_at = datetime.now(UTC)
+            self.db.commit()
+        except Exception:
+            self.db.rollback()
+            raise
 
     def accept_invitation(
             self,
@@ -161,7 +172,7 @@ class InvitationService:
             workspace_id=invitation.workspace_id
         )
 
-        if workspace is None:
+        if workspace is None or workspace.kind != "group":
             raise InvitationNotFound("Workspace not found")
 
         now = datetime.now(UTC)
