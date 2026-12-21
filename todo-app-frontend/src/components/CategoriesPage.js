@@ -1,7 +1,7 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api } from '../api/client';
-import { useApp } from '../context/AppContext';
+import { useApp } from '../context/AppContext';\nimport ConfirmationDialog from './ConfirmationDialog';
 
 import './CategoriesPage.css';
 
@@ -37,7 +37,7 @@ function CategoriesPage() {
   const [saving, setSaving] = useState(false);
 
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState('');\n  const [confirmation, setConfirmation] = useState(null);
   const loadRequestId = useRef(0);
 
 
@@ -132,30 +132,31 @@ function CategoriesPage() {
   };
 
 
-  const handleDelete = async (category) => {
-    const confirmed = window.confirm(
-      `Удалить категорию «${category.name}»?`
-    );
+  const handleDelete = (category) => {
+    setConfirmation({
+      eyebrow: 'УДАЛЕНИЕ КАТЕГОРИИ',
+      title: 'Удалить категорию?',
+      description: `Категория «${category.name}» будет удалена. Связанные задачи сохранятся, но останутся без категории.`,
+      confirmLabel: 'Удалить категорию',
+      danger: true,
+      onConfirm: async () => {
+        setError('');
+        setMessage('');
 
-    if (!confirmed) {
-      return;
-    }
+        try {
+          await api.delete(`/categories/${category.id}`);
 
-    setError('');
-    setMessage('');
+          if (editingCategoryId === category.id) {
+            resetForm();
+          }
 
-    try {
-      await api.delete(`/categories/${category.id}`);
-
-      if (editingCategoryId === category.id) {
-        resetForm();
-      }
-
-      setMessage('Категория удалена');
-      await loadCategories();
-    } catch (requestError) {
-      setError(getErrorText(requestError));
-    }
+          setMessage('Категория удалена');
+          await loadCategories();
+        } catch (requestError) {
+          setError(getErrorText(requestError));
+        }
+      },
+    });
   };
 
 

@@ -8,7 +8,7 @@ import React, {
 import { api } from '../api/client';
 import { useApp } from '../context/AppContext';
 
-import './TeamPage.css';
+import './TeamPage.css';\nimport ConfirmationDialog from './ConfirmationDialog';
 
 
 const ROLE_LABELS = {
@@ -68,7 +68,7 @@ function TeamPage() {
   const [saving, setSaving] = useState(false);
 
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState('');\n  const [confirmation, setConfirmation] = useState(null);
   const loadRequestId = useRef(0);
 
 
@@ -216,26 +216,26 @@ function TeamPage() {
   };
 
 
-  const handleRevokeInvitation = async (invitation) => {
-    const confirmed = window.confirm(
-      'Отозвать это приглашение? Ссылка перестанет работать.'
-    );
+  const handleRevokeInvitation = (invitation) => {
+    setConfirmation({
+      eyebrow: 'УПРАВЛЕНИЕ ДОСТУПОМ',
+      title: 'Отозвать приглашение?',
+      description: 'Ссылка перестанет работать. Если человек ещё не присоединился, ему потребуется новое приглашение.',
+      confirmLabel: 'Отозвать ссылку',
+      danger: true,
+      onConfirm: async () => {
+        setError('');
+        setMessage('');
 
-    if (!confirmed) {
-      return;
-    }
-
-    setError('');
-    setMessage('');
-
-    try {
-      await api.delete(`/invitations/${invitation.id}`);
-
-      setMessage('Приглашение отозвано');
-      await loadTeam();
-    } catch (requestError) {
-      setError(getErrorText(requestError));
-    }
+        try {
+          await api.delete(`/invitations/${invitation.id}`);
+          setMessage('Приглашение отозвано');
+          await loadTeam();
+        } catch (requestError) {
+          setError(getErrorText(requestError));
+        }
+      },
+    });
   };
 
 
@@ -263,104 +263,98 @@ function TeamPage() {
   };
 
 
-  const handleRemoveMember = async (member) => {
-    const confirmed = window.confirm(
-      `Удалить ${member.display_name} из рабочего пространства?`
-    );
+  const handleRemoveMember = (member) => {
+    setConfirmation({
+      eyebrow: 'СОСТАВ КОМАНДЫ',
+      title: 'Удалить участника?',
+      description: `${member.display_name} потеряет доступ к этому пространству. Его задачи останутся в команде, но будут сняты с назначения.`,
+      confirmLabel: 'Удалить участника',
+      danger: true,
+      onConfirm: async () => {
+        setError('');
+        setMessage('');
 
-    if (!confirmed) {
-      return;
-    }
-
-    setError('');
-    setMessage('');
-
-    try {
-      await api.delete(
-        `/workspaces/members/${member.user_id}`
-      );
-
-      setMessage(`${member.display_name} удалён из команды`);
-      await loadTeam();
-    } catch (requestError) {
-      setError(getErrorText(requestError));
-    }
+        try {
+          await api.delete(`/workspaces/members/${member.user_id}`);
+          setMessage(`${member.display_name} удалён из команды`);
+          await loadTeam();
+        } catch (requestError) {
+          setError(getErrorText(requestError));
+        }
+      },
+    });
   };
 
 
-  const handleTransferOwnership = async (member) => {
-    const confirmed = window.confirm(
-      `Передать владение пространством пользователю ${member.display_name}? Вы станете менеджером.`
-    );
+  const handleTransferOwnership = (member) => {
+    setConfirmation({
+      eyebrow: 'ПРАВА ВЛАДЕНИЯ',
+      title: 'Передать владение пространством?',
+      description: `${member.display_name} станет владельцем. Ваша роль изменится на менеджера; вы сохраните доступ к задачам и команде.`,
+      confirmLabel: 'Передать владение',
+      onConfirm: async () => {
+        setError('');
+        setMessage('');
 
-    if (!confirmed) {
-      return;
-    }
+        try {
+          await api.post('/workspaces/transfer-ownership', {
+            target_user_id: member.user_id,
+          });
 
-    setError('');
-    setMessage('');
-
-    try {
-      await api.post('/workspaces/transfer-ownership', {
-        target_user_id: member.user_id,
-      });
-
-      await refreshWorkspaces();
-
-      setMessage(
-        `Владение передано пользователю ${member.display_name}`
-      );
-
-      await loadTeam();
-    } catch (requestError) {
-      setError(getErrorText(requestError));
-    }
+          await refreshWorkspaces();
+          setMessage(`Владение передано пользователю ${member.display_name}`);
+          await loadTeam();
+        } catch (requestError) {
+          setError(getErrorText(requestError));
+        }
+      },
+    });
   };
 
 
-  const handleLeaveWorkspace = async () => {
-    const confirmed = window.confirm(
-      'Выйти из этого рабочего пространства? Доступ к задачам и команде будет потерян.'
-    );
+  const handleLeaveWorkspace = () => {
+    setConfirmation({
+      eyebrow: 'РАБОЧЕЕ ПРОСТРАНСТВО',
+      title: 'Покинуть команду?',
+      description: 'Вы потеряете доступ к задачам и участникам этого пространства. Ваши назначенные задачи останутся в команде без исполнителя.',
+      confirmLabel: 'Покинуть пространство',
+      danger: true,
+      onConfirm: async () => {
+        setError('');
 
-    if (!confirmed) {
-      return;
-    }
-
-    setError('');
-
-    try {
-      await api.post('/workspaces/leave');
-
-      await refreshWorkspaces();
-
-      setMessage('Вы вышли из рабочего пространства');
-    } catch (requestError) {
-      setError(getErrorText(requestError));
-    }
+        try {
+          await api.post('/workspaces/leave');
+          await refreshWorkspaces();
+          setMessage('Вы вышли из рабочего пространства');
+        } catch (requestError) {
+          setError(getErrorText(requestError));
+        }
+      },
+    });
   };
 
 
-  const handleDeleteWorkspace = async () => {
-    const confirmed = window.confirm(
-      'Удалить рабочее пространство вместе со всеми задачами, категориями и приглашениями? Это действие необратимо.'
-    );
+  const handleDeleteWorkspace = () => {
+    const workspaceName = currentWorkspace?.name || 'это пространство';
 
-    if (!confirmed) {
-      return;
-    }
+    setConfirmation({
+      eyebrow: 'НЕОБРАТИМОЕ ДЕЙСТВИЕ',
+      title: 'Удалить рабочее пространство?',
+      description: `«${workspaceName}» и все связанные задачи, категории, приглашения и участники будут удалены. Восстановить данные будет невозможно.`,
+      confirmLabel: 'Удалить пространство',
+      danger: true,
+      onConfirm: async () => {
+        setError('');
 
-    setError('');
-
-    try {
-      await api.delete('/workspaces/current');
-
-      await refreshWorkspaces();
-
-      setMessage('Рабочее пространство удалено');
-    } catch (requestError) {
-      setError(getErrorText(requestError));
-    }
+        try {
+          await api.delete('/workspaces/current');
+          await refreshWorkspaces();
+          setMessage('Рабочее пространство удалено');
+        } catch (requestError) {
+          setError(getErrorText(requestError));
+        }
+      },
+    });
   };
 
 

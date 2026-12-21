@@ -2,7 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { api } from '../api/client';
 import { useApp } from '../context/AppContext';
-import Icon from './Icon';
+import Icon from './Icon';\nimport ConfirmationDialog from './ConfirmationDialog';
 
 import './TasksPage.css';
 
@@ -106,7 +106,7 @@ function TasksPage() {
   const [hasMore, setHasMore] = useState(false);
 
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useState('');\n  const [confirmation, setConfirmation] = useState(null);
 
   const requestSequence = useRef({
     tasks: 0,
@@ -417,28 +417,31 @@ function TasksPage() {
   };
 
 
-  const handleDelete = async (task) => {
-    const confirmed = window.confirm(`Удалить задачу «${task.title}»?`);
+  const handleDelete = (task) => {
+    setConfirmation({
+      eyebrow: 'УДАЛЕНИЕ ЗАДАЧИ',
+      title: 'Удалить эту задачу?',
+      description: `«${task.title}» будет удалена из рабочего пространства. Это действие нельзя отменить.`,
+      confirmLabel: 'Удалить задачу',
+      danger: true,
+      onConfirm: async () => {
+        setError('');
+        setMessage('');
 
-    if (!confirmed) {
-      return;
-    }
+        try {
+          await api.delete(`/tasks/${task.id}`);
 
-    setError('');
-    setMessage('');
+          if (editingTaskId === task.id) {
+            resetForm();
+          }
 
-    try {
-      await api.delete(`/tasks/${task.id}`);
-
-      if (editingTaskId === task.id) {
-        resetForm();
-      }
-
-      setMessage('Задача удалена');
-      await refreshTaskData();
-    } catch (requestError) {
-      setError(getErrorText(requestError));
-    }
+          setMessage('Задача удалена');
+          await refreshTaskData();
+        } catch (requestError) {
+          setError(getErrorText(requestError));
+        }
+      },
+    });
   };
 
 
