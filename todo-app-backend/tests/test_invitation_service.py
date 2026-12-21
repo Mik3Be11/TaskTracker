@@ -3,7 +3,6 @@ from types import SimpleNamespace
 
 import pytest
 
-from app.schemas.invitation import InvitationCreateResponse
 from app.services import invitation as invitation_module
 from app.services.invitation import (
     InvitationAlreadyMember,
@@ -44,11 +43,6 @@ class FakeInvitationRepository:
         )
         self.invitation = None
         self.created_membership = None
-
-    def get_workspace(self, workspace_id, for_update=False):
-        if workspace_id == self.workspace.id:
-            return self.workspace
-        return None
 
     def get_membership(self, workspace_id, user_id, for_update=False):
         if (
@@ -151,7 +145,7 @@ def test_owner_can_create_single_use_member_invitation(invitation_service):
     assert db.commits == 1
 
 
-def test_expired_invitation_cannot_be_accepted(invitation_service):
+def test_expired_invitation_cannot_be_accepted(invitation_service, monkeypatch):
     service, repository, db = invitation_service
     repository.invitation = SimpleNamespace(
         id="invitation-1",
@@ -163,19 +157,17 @@ def test_expired_invitation_cannot_be_accepted(invitation_service):
         revoked_at=None,
     )
 
-    monkeypatch_hash = lambda token: "expected-hash"
-    service_module = invitation_module
-    original_hash = service_module.hash_invitation_token
-    service_module.hash_invitation_token = monkeypatch_hash
+    monkeypatch.setattr(
+        invitation_module,
+        "hash_invitation_token",
+        lambda token: "expected-hash",
+    )
 
-    try:
-        with pytest.raises(InvitationNotFound):
-            service.accept_invitation(
-                token="raw-token",
-                user_id="user-1",
-            )
-    finally:
-        service_module.hash_invitation_token = original_hash
+    with pytest.raises(InvitationNotFound):
+        service.accept_invitation(
+            token="raw-token",
+            user_id="user-1",
+        )
 
 
 def test_invitation_acceptance_creates_membership_once(invitation_service, monkeypatch):
@@ -226,3 +218,57 @@ def test_already_accepted_invitation_cannot_be_reused(invitation_service, monkey
 
     assert repository.created_membership is None
     assert db.commits == 0
+
+
+def test_manager_can_revoke_their_own_invitation(invitation_service):
+    service, repository, db = invitation_service
+    repository.membership = SimpleNamespace(
+        workspace_id="workspace-1",
+        user_id="manager-1",
+        role="manager",
+    )
+    repository.invitation = SimpleNamespace(
+        id="invitation-1",
+        workspace_id="workspace-1",
+        invited_by_id="manager-1",
+        expires_at=datetime.now(UTC) + timedelta(days=1),
+        accepted_at=None,
+        revoked_at=None,
+    )
+
+    service.revoke_invitation(
+        invitation_id="invitation-1",
+        workspace_id="workspace-1",
+        user_id="manager-1",
+    )
+
+    assert repository.invitation.revoked_at is not None
+    assert db.commits == 1
+
+
+def test_manager_cannot_revoke_another_managers_invitation(invitation_service):
+    service, repository, db = invitation_service
+    repository.membership = SimpleNamespace(
+        workspace_id="workspace-1",
+        user_id="manager-1",
+        role="manager",
+    )
+    repository.invitation = SimpleNamespace(
+        id="invitation-1",
+        workspace_id="workspace-1",
+        invited_by_id="manager-2",
+        expires_at=datetime.now(UTC) + timedelta(days=1),
+        accepted_at=None,
+        revoked_at=None,
+    )
+
+    with pytest.raises(InvitationPermissionDenied):
+        service.revoke_invitation(
+            invitation_id="invitation-1",
+            workspace_id="workspace-1",
+            user_id="manager-1",
+        )
+
+    assert repository.invitation.revoked_at is None
+    assert db.commits == 0
+    assert db.rollbacks == 1
