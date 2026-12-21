@@ -6,6 +6,10 @@ from app.core.config import get_settings
 from app.models.base import Base
 from app.models.category import CategoryORM
 from app.models.task import TaskORM
+from app.models.user import UserORM
+from app.models.user_session import UserSessionORM
+from app.models.workspace import WorkspaceORM
+from app.models.workspace_member import WorkspaceMemberORM
 
 config = context.config
 
