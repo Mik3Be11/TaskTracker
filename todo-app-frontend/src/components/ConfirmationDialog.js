@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 
-import Icon from './Icon';\nimport './ConfirmationDialog.css';
+import Icon from './Icon';
+import './ConfirmationDialog.css';
 
 
 function ConfirmationDialog({
@@ -15,7 +16,6 @@ function ConfirmationDialog({
   onClose,
 }) {
   const [pending, setPending] = useState(false);
-  const cancelRef = useRef(null);
   const confirmRef = useRef(null);
 
   useEffect(() => {
@@ -55,8 +55,9 @@ function ConfirmationDialog({
 
     try {
       await onConfirm();
+      setPending(false);
       onClose();
-    } finally {
+    } catch (error) {
       setPending(false);
     }
   };
@@ -90,7 +91,6 @@ function ConfirmationDialog({
 
         <div className="confirm-dialog-actions">
           <button
-            ref={cancelRef}
             className="confirm-cancel-button"
             type="button"
             disabled={pending}

@@ -2,7 +2,8 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { api } from '../api/client';
 import { useApp } from '../context/AppContext';
-import Icon from './Icon';\nimport ConfirmationDialog from './ConfirmationDialog';
+import Icon from './Icon';
+import ConfirmationDialog from './ConfirmationDialog';
 
 import './TasksPage.css';
 
@@ -106,7 +107,8 @@ function TasksPage() {
   const [hasMore, setHasMore] = useState(false);
 
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');\n  const [confirmation, setConfirmation] = useState(null);
+  const [message, setMessage] = useState('');
+  const [confirmation, setConfirmation] = useState(null);
 
   const requestSequence = useRef({
     tasks: 0,
@@ -890,6 +892,13 @@ function TasksPage() {
           </div>
         )}
       </section>
+      {confirmation && (
+        <ConfirmationDialog
+          {...confirmation}
+          open
+          onClose={() => setConfirmation(null)}
+        />
+      )}
     </div>
   );
 }

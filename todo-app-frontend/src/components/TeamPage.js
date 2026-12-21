@@ -8,7 +8,8 @@ import React, {
 import { api } from '../api/client';
 import { useApp } from '../context/AppContext';
 
-import './TeamPage.css';\nimport ConfirmationDialog from './ConfirmationDialog';
+import './TeamPage.css';
+import ConfirmationDialog from './ConfirmationDialog';
 
 
 const ROLE_LABELS = {
@@ -68,7 +69,8 @@ function TeamPage() {
   const [saving, setSaving] = useState(false);
 
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');\n  const [confirmation, setConfirmation] = useState(null);
+  const [message, setMessage] = useState('');
+  const [confirmation, setConfirmation] = useState(null);
   const loadRequestId = useRef(0);
 
 
@@ -749,6 +751,13 @@ function TeamPage() {
             )}
           </section>
         </>
+      )}
+      {confirmation && (
+        <ConfirmationDialog
+          {...confirmation}
+          open
+          onClose={() => setConfirmation(null)}
+        />
       )}
     </div>
   );

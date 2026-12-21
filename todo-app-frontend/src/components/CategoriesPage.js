@@ -1,7 +1,8 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 
 import { api } from '../api/client';
-import { useApp } from '../context/AppContext';\nimport ConfirmationDialog from './ConfirmationDialog';
+import { useApp } from '../context/AppContext';
+import ConfirmationDialog from './ConfirmationDialog';
 
 import './CategoriesPage.css';
 
@@ -37,7 +38,8 @@ function CategoriesPage() {
   const [saving, setSaving] = useState(false);
 
   const [error, setError] = useState('');
-  const [message, setMessage] = useState('');\n  const [confirmation, setConfirmation] = useState(null);
+  const [message, setMessage] = useState('');
+  const [confirmation, setConfirmation] = useState(null);
   const loadRequestId = useRef(0);
 
 
@@ -324,6 +326,13 @@ function CategoriesPage() {
           </div>
         )}
       </section>
+      {confirmation && (
+        <ConfirmationDialog
+          {...confirmation}
+          open
+          onClose={() => setConfirmation(null)}
+        />
+      )}
     </div>
   );
 }
