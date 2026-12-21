@@ -1414,3 +1414,49 @@ img {
     gap: 13px;
   }
 }
+
+
+.loading-error-panel {
+  width: min(100%, 520px);
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 36px;
+  border: 1px solid var(--line);
+  border-radius: 22px;
+  background: var(--panel);
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.loading-error-panel h1 {
+  max-width: 420px;
+  margin: 0;
+  font-size: clamp(1.35rem, 4vw, 1.8rem);
+  line-height: 1.2;
+}
+
+.loading-error-panel p:not(.eyebrow) {
+  max-width: 420px;
+  margin: 0;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.loading-error-mark {
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--danger);
+  border-radius: 50%;
+  color: var(--danger);
+  font-size: 1.2rem;
+  font-weight: 800;
+}
+
+@media (max-width: 600px) {
+  .loading-error-panel {
+    padding: 24px 18px;
+  }
+}
