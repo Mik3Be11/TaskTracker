@@ -3,8 +3,8 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f5f7">
-  <title>TaskTracker — концепция интерфейса</title>
+  <meta name="theme-color" content="#0b0e13">
+  <title>TaskTracker — тёмная концепция</title>
   <style>
     :root {
       color-scheme: light;
@@ -199,39 +199,112 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
     }
+  
+    :root {
+      color-scheme: dark;
+      --sidebar: #101318;
+      --canvas: #0b0e13;
+      --line: #252b35;
+      --secondary: #8d96a4;
+      --tertiary: #66707e;
+      --blue: #3698ec;
+      --blue-soft: #172a3b;
+      --red: #ff7777;
+    }
+    body { background:var(--canvas); color:#eceff4; }
+    .app,.main { background:var(--canvas); }
+    .sidebar { background:var(--sidebar); border-right-color:#252b35; }
+    .workspace { color:#d5dae2; }
+    .workspace:hover,.profile:hover { background:#1b2029; }
+    .workspace svg,.workspace i,.profile svg,.profile i { color:#8d96a4; }
+    .nav-item { color:#aab2bf; }
+    .nav-item i { width:17px; font-size:17px; color:#8791a0; }
+    .nav-item:hover { background:#1b2029; color:#f4f6fa; }
+    .nav-item.active { background:#242b36; color:#f4f6fa; }
+    .nav-item.active i { color:#8abfff; }
+    .profile-name { color:#d6dbe3; }
+    h1 { color:#f2f4f8; }
+    .add-button { background:#2f91e3; }
+    .add-button:hover { background:#48a2ef; }
+    .tabs .tab { color:#8c95a3; }
+    .tabs .tab:hover,.tabs .tab.active { color:#f0f3f8; }
+    .tab.active::after { background:#4ba4f0; }
+    .search { color:#7f8998; }
+    .search input { color:#f0f3f8; }
+    .search input::placeholder { color:#6f7988; }
+    .task-section .section-title { color:#9aa3b0; }
+    .task-list { border-top-color:var(--line); }
+    .task-row { border-bottom-color:var(--line); }
+    .task-title { color:#e4e8ef; }
+    .task-title:hover { color:#75b9ff; }
+    .task-meta { color:#8c96a5; }
+    .meta-dot { color:#596271; }
+    .check { border-color:#586272; background:#151a22; color:white; }
+    .check:hover { border-color:#62aff8; }
+    .check.done { border-color:#318ddc; background:#318ddc; }
+    .more { color:#778292; }
+    .more i { font-size:19px; }
+    .more:hover { background:#252c37; color:#e4e9f1; }
+    .menu { border-color:#303844; background:#1a2029; box-shadow:0 12px 32px rgba(0,0,0,.4); }
+    .menu button { color:#e0e5ed; }
+    .menu button:hover { background:#29313d; }
+    .menu button.danger { color:#ff8585; }
+    .empty { color:#8e98a7; }
+    .mobile-nav { border-top-color:#282f39; background:rgba(15,18,24,.94); }
+    .mobile-nav button { color:#8b95a4; }
+    .mobile-nav button.active { color:#70b7ff; }
+    .overlay { background:rgba(0,0,0,.58); }
+    .dialog { border-color:#303844; background:#171c24; box-shadow:0 24px 80px rgba(0,0,0,.5); }
+    .dialog h2 { color:#f2f4f8; }
+    .close { background:#252c36; color:#c1c9d4; }
+    .close:hover { background:#313a47; }
+    .field { color:#aeb7c4; }
+    .field input,.field textarea,.field select { border-color:#3a4350; background:#10151c; color:#eef1f6; }
+    .field input:focus,.field textarea:focus,.field select:focus { border-color:#4ca7f4; box-shadow:0 0 0 3px rgba(76,167,244,.16); }
+    .field input::placeholder,.field textarea::placeholder { color:#697485; }
+    .cancel { background:#29313c; color:#dbe1e9; }
+    .save { background:#328fda; color:#fff; }
+    .save:hover { background:#4ba5ed; }
+    .ph { display:inline-block; line-height:1; vertical-align:middle; }
+    .sidebar .ph,.workspace .ph,.profile .ph { font-size:16px; }
+    .add-button .ph { font-size:20px; }
+    .search .ph { font-size:17px; }
+    .close .ph { font-size:16px; }
+    @media (max-width:760px) {
+      .mobile-nav { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+      .mobile-nav .ph { font-size:20px; }
+    }
+
   </style>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
 </head>
 <body>
   <div class="app">
     <aside class="sidebar">
-      <a class="brand" href="#" aria-label="TaskTracker">
-        <span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 4 4L19 6"/></svg></span>
-        <span class="brand-name">TaskTracker</span>
-      </a>
       <button class="workspace" type="button" aria-label="Выбрать рабочее пространство">
         <span class="workspace-name">Личное пространство</span>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 10 5 5 5-5"/></svg>
+        <i class="ph ph-caret-down" aria-hidden="true"></i>
       </button>
       <nav class="nav" aria-label="Основная навигация">
         <button class="nav-item active" type="button" data-nav="tasks">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg><span>Задачи</span>
+          <i class="ph ph-list-checks" aria-hidden="true"></i><span>Задачи</span>
         </button>
         <button class="nav-item" type="button" data-nav="categories">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M20 13 13 20 4 11V4h7l9 9Z"/><circle cx="8" cy="8" r="1"/></svg><span>Категории</span>
+          <i class="ph ph-tag" aria-hidden="true"></i><span>Категории</span>
         </button>
         <button class="nav-item" type="button" data-nav="team">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-3 2.2-4.5 5.5-4.5s5.1 1.5 5.5 4.5M16 5.5a3 3 0 0 1 0 5.8M17 14.8c2.1.4 3.3 1.8 3.5 4.2"/></svg><span>Команда</span>
+          <i class="ph ph-users-three" aria-hidden="true"></i><span>Команда</span>
         </button>
       </nav>
       <div class="sidebar-spacer"></div>
       <nav class="nav" aria-label="Настройки">
         <button class="nav-item" type="button" data-nav="settings">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1 1.9-1.6 2.8-2.2-.5a7.8 7.8 0 0 1-1.7 1l-.5 2.2h-3.2l-.5-2.2a7.8 7.8 0 0 1-1.7-1l-2.2.5-1.6-2.8 1.1-1.9a7 7 0 0 1 0-2l-1.1-1.9 1.6-2.8 2.2.5a7.8 7.8 0 0 1 1.7-1l.5-2.2h3.2l.5 2.2a7.8 7.8 0 0 1 1.7 1l2.2-.5 1.6 2.8-1.1 1.9a7 7 0 0 1 0 2Z" transform="translate(-.6 -1) scale(.92)"/></svg><span>Настройки</span>
+          <i class="ph ph-gear-six" aria-hidden="true"></i><span>Настройки</span>
         </button>
       </nav>
       <button class="profile" type="button" aria-label="Профиль пользователя">
         <span class="avatar">МК</span><span class="profile-name">Михаил</span>
-        <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="1.8"><path d="m7 10 5 5 5-5"/></svg>
+        <i class="ph ph-caret-down" aria-hidden="true"></i>
       </button>
     </aside>
 
@@ -240,7 +313,7 @@
         <header class="page-header">
           <h1>Задачи</h1>
           <button class="add-button" id="addTask" type="button" aria-label="Новая задача" title="Новая задача">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            <i class="ph ph-plus" aria-hidden="true"></i>
           </button>
         </header>
         <section class="list-toolbar" aria-label="Управление списком задач">
@@ -250,7 +323,7 @@
             <button class="tab" type="button" role="tab" aria-selected="false" data-filter="completed">Выполненные</button>
           </div>
           <label class="search">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 4 4"/></svg>
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
             <input id="search" type="search" placeholder="Поиск задач" aria-label="Поиск задач">
           </label>
         </section>
@@ -258,10 +331,10 @@
       </div>
     </main>
     <nav class="mobile-nav" aria-label="Основная навигация">
-      <button class="active" type="button" data-nav="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 9h8M8 13h8M8 17h4"/></svg><span>Задачи</span></button>
-      <button type="button" data-nav="categories"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M20 13 13 20 4 11V4h7l9 9Z"/></svg><span>Категории</span></button>
-      <button type="button" data-nav="team"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.4-3 2.2-4.5 5.5-4.5s5.1 1.5 5.5 4.5M16 5.5a3 3 0 0 1 0 5.8M17 14.8c2.1.4 3.3 1.8 3.5 4.2"/></svg><span>Команда</span></button>
-      <button type="button" data-nav="settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="12" cy="12" r="3"/><path d="M19 12a7 7 0 0 0-.1-1l1.2-1.9-1.8-3-2.1.5a7 7 0 0 0-1.8-1L14 3h-4l-.4 2.6a7 7 0 0 0-1.8 1l-2.1-.5-1.8 3L5.1 11a7 7 0 0 0 0 2l-1.2 1.9 1.8 3 2.1-.5a7 7 0 0 0 1.8 1L10 21h4l.4-2.6a7 7 0 0 0 1.8-1l2.1.5 1.8-3-1.2-1.9a7 7 0 0 0 .1-1Z"/></svg><span>Настройки</span></button>
+      <button class="active" type="button" data-nav="tasks"><i class="ph ph-list-checks" aria-hidden="true"></i><span>Задачи</span></button>
+      <button type="button" data-nav="categories"><i class="ph ph-tag" aria-hidden="true"></i><span>Категории</span></button>
+      <button type="button" data-nav="team"><i class="ph ph-users-three" aria-hidden="true"></i><span>Команда</span></button>
+      <button type="button" data-nav="settings"><i class="ph ph-gear-six" aria-hidden="true"></i><span>Настройки</span></button>
     </nav>
   </div>
 
@@ -270,7 +343,7 @@
       <div class="dialog-header">
         <h2 id="dialogTitle">Новая задача</h2>
         <button class="close" id="closeDialog" type="button" aria-label="Закрыть">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m6 6 12 12M18 6 6 18"/></svg>
+          <i class="ph ph-x" aria-hidden="true"></i>
         </button>
       </div>
       <label class="field">Название<input id="title" name="title" required maxlength="200" placeholder="Название задачи"></label>
@@ -313,7 +386,7 @@
       const d = new Date(s+'T00:00:00');
       return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(d).replace('.','');
     };
-    const icon = (path) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">'+path+'</svg>';
+    const icon = (path) => '<i class="ph ph-circle" aria-hidden="true"></i>';
     function render() {
       const q = search.value.trim().toLocaleLowerCase('ru');
       let visible = tasks.filter(t => (filter==='all' || (filter==='active'&&!t.completed) || (filter==='completed'&&t.completed)) && (!q || (t.title+' '+t.description+' '+t.category).toLocaleLowerCase('ru').includes(q)));
@@ -334,10 +407,10 @@
     function taskRow(t) {
       const meta = [t.category, t.due ? fmtDate(t.due) : ''].filter(Boolean).join(' · ');
       return '<article class="task-row '+(t.completed?'completed':'')+'">'+
-        '<button class="check '+(t.completed?'done':'')+'" type="button" data-toggle="'+t.id+'" aria-label="'+(t.completed?'Вернуть в работу':'Отметить выполненной')+'">'+(t.completed?icon('<path d="m5 12 4 4L19 6"/>'):'')+'</button>'+
+        '<button class="check '+(t.completed?'done':'')+'" type="button" data-toggle="'+t.id+'" aria-label="'+(t.completed?'Вернуть в работу':'Отметить выполненной')+'">'+(t.completed?icon('check'):'')+'</button>'+
         '<div class="task-main"><button class="task-title" type="button" data-title="'+t.id+'">'+escapeHtml(t.title)+'</button>'+
         (meta?'<div class="task-meta">'+escapeHtml(meta)+'</div>':'')+
-        '</div><button class="more" type="button" data-menu="'+t.id+'" aria-label="Действия с задачей" aria-expanded="false">'+icon('<circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/>')+'</button></article>';
+        '</div><button class="more" type="button" data-menu="'+t.id+'" aria-label="Действия с задачей" aria-expanded="false">'+icon('dots-three')+'</button></article>';
     }
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
     function toggleTask(id) { const t=tasks.find(x=>x.id===id); if(t){t.completed=!t.completed;render();} }
