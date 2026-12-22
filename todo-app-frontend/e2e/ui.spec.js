@@ -81,21 +81,19 @@ test('login swipe has visible keyboard focus', async ({ page }) => {
 test('partial swipe resets and completed swipe starts the server-side OIDC redirect', async ({ page }) => {
   await openLoginPage(page);
 
-  let resolveSuccessState;
-  const successStatePromise = new Promise((resolve) => {
-    resolveSuccessState = resolve;
+  let releaseResponse;
+  const responseGate = new Promise((resolve) => {
+    releaseResponse = resolve;
+  });
+  let resolveRequestStarted;
+  const requestStarted = new Promise((resolve) => {
+    resolveRequestStarted = resolve;
   });
 
   await page.route('**/api/auth/telegram/login', async (route) => {
-    // Inspect the UI while navigation is paused, before the document changes.
-    const successState = await page.evaluate(() => ({
-      className: document.querySelector('.telegram-swipe')?.className ?? '',
-      label: document.querySelector('.telegram-swipe-label')?.textContent?.trim() ?? '',
-      logoOpacity: getComputedStyle(document.querySelector('.telegram-swipe-logo')).opacity,
-      checkOpacity: getComputedStyle(document.querySelector('.telegram-swipe-check')).opacity,
-    }));
-    resolveSuccessState(successState);
-
+    // Hold the navigation response so the success state can be checked before unload.
+    resolveRequestStarted();
+    await responseGate;
     await route.fulfill({
       status: 200,
       contentType: 'text/html',
@@ -139,14 +137,21 @@ test('partial swipe resets and completed swipe starts the server-side OIDC redir
   );
   await page.mouse.up();
 
-  // Navigation starts immediately after the success state is committed.
-  // Read the transition from the intercepted request before the browser unloads the page.
-  await page.waitForURL(/\/api\/auth\/telegram\/login$/, { timeout: 4000 });
-  const successState = await successStatePromise;
+  // Wait for the real navigation request, but hold its response until the UI is inspected.
+  await requestStarted;
+  const successState = await page.evaluate(() => ({
+    className: document.querySelector('.telegram-swipe')?.className ?? '',
+    label: document.querySelector('.telegram-swipe-label')?.textContent?.trim() ?? '',
+    logoOpacity: getComputedStyle(document.querySelector('.telegram-swipe-logo')).opacity,
+    checkOpacity: getComputedStyle(document.querySelector('.telegram-swipe-check')).opacity,
+  }));
 
   expect(successState.className).toContain('is-success');
   expect(successState.label).toBe('Готово');
   expect(successState.logoOpacity).toBe('0');
   expect(successState.checkOpacity).toBe('1');
+
+  releaseResponse();
+  await page.waitForURL(/\/api\/auth\/telegram\/login$/, { timeout: 4000 });
   await expect(page.getByText('Telegram authorization request received')).toBeVisible();
 });
