@@ -20,7 +20,10 @@ function getErrorMessage(error) {
     return detail;
   }
 
-  if (error.code === 'SERVICE_NOT_READY') {
+  if (
+    error.code === 'SERVICE_NOT_READY' ||
+    error.response?.status === 503
+  ) {
     return 'Сервис пока недоступен. Повторите попытку.';
   }
 
