@@ -244,7 +244,10 @@ function LoginPage({ error, onRetry, invitationPending }) {
     <main className="login-screen login-screen-swipe">
       <div className="telegram-login-content">
         <a
-          ref={linkRef}
+          ref={(element) => {
+            linkRef.current = element;
+            trackRef.current = element;
+          }}
           className={`telegram-swipe${phase !== 'idle' ? ' is-success' : ''}${phase === 'redirecting' ? ' is-redirecting' : ''}`}
           href={`${API_BASE_URL}/auth/telegram/login`}
           target="_top"
