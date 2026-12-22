@@ -60,8 +60,7 @@ function Icon({ name, size = 18, weight = 'regular', className = '' }) {
       aria-hidden="true"
       className={className}
       data-icon={name}
-      data-testid={"icon-" + name}
-      data-testid={"icon-" + name}
+      data-testid={'icon-' + name}
       focusable="false"
       size={size}
       weight={weight}

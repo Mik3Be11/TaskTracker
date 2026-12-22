@@ -40,4 +40,43 @@ function LoginPage({ error, onRetry, invitationPending }) {
           </div>
 
           <p className="login-eyebrow">
-            {invitationPending ? 'Приглашение ж��q�^
+            {invitationPending ? 'Приглашение в команду' : 'Вход в приложение'}
+          </p>
+          <h2 id="login-title">
+            {invitationPending ? 'Примите приглашение' : 'Войдите в TaskTracker'}
+          </h2>
+          <p className="login-description">
+            {invitationPending
+              ? 'Подтвердите аккаунт через Telegram, чтобы присоединиться к рабочему пространству.'
+              : 'Используйте Telegram для безопасного входа. Пароль для TaskTracker не нужен.'}
+          </p>
+
+          <button
+            className="telegram-login-button"
+            onClick={handleTelegramLogin}
+            type="button"
+          >
+            <Icon name="telegram" size={20} />
+            <span>Продолжить через Telegram</span>
+            <Icon name="arrowUpRight" size={17} />
+          </button>
+
+          <p className="login-security-note">
+            После нажатия откроется страница подтверждения Telegram.
+          </p>
+
+          {error && (
+            <div className="error-message" role="alert">
+              <p>{error}</p>
+              <button onClick={onRetry} type="button">
+                Повторить загрузку
+              </button>
+            </div>
+          )}
+        </div>
+      </section>
+    </main>
+  );
+}
+
+export default LoginPage;
