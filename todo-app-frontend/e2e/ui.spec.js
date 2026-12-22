@@ -11,21 +11,31 @@ async function openLoginPage(page) {
   });
 
   await page.goto('/');
-  await expect(page.getByRole('heading', { name: 'Войдите в TaskTracker' })).toBeVisible();
+  await expect(
+    page.getByRole('link', { name: /проведите для входа/i }),
+  ).toBeVisible();
 }
 
-test('login screen exposes a clear Telegram sign-in action and has no axe violations', async ({ page }) => {
+test('login screen exposes an accessible Telegram swipe control', async ({ page }) => {
   await openLoginPage(page);
-  const telegramLoginLink = page.getByRole('link', { name: /продолжить через telegram/i });
-  await expect(telegramLoginLink).toBeVisible();
+
+  const telegramLoginLink = page.getByRole('link', {
+    name: /проведите для входа/i,
+  });
   await expect(telegramLoginLink).toHaveAttribute('href', '/api/auth/telegram/login');
   await expect(telegramLoginLink).toHaveAttribute('target', '_top');
+  await expect(page.getByText('Проведите для входа')).toBeVisible();
+
+  const telegramLogo = page.locator('.telegram-swipe-logo');
+  await expect(telegramLogo).toHaveAttribute('src', '/telegram-logo-reference.svg');
+  await expect.poll(() => telegramLogo.evaluate((image) => image.complete && image.naturalWidth))
+    .toBe(1000);
 
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(accessibility.violations).toEqual([]);
 });
 
-test('login screen remains usable on common viewport sizes', async ({ page }) => {
+test('login screen stays centered and usable on common viewport sizes', async ({ page }) => {
   await openLoginPage(page);
 
   for (const viewport of [
@@ -35,16 +45,23 @@ test('login screen remains usable on common viewport sizes', async ({ page }) =>
     { width: 320, height: 700 },
   ]) {
     await page.setViewportSize(viewport);
-    const dimensions = await page.evaluate(() => ({
-      viewport: document.documentElement.clientWidth,
-      content: document.documentElement.scrollWidth,
-    }));
+    const dimensions = await page.evaluate(() => {
+      const control = document.querySelector('.telegram-swipe').getBoundingClientRect();
+      return {
+        viewport: document.documentElement.clientWidth,
+        content: document.documentElement.scrollWidth,
+        centerDelta: Math.abs(control.x + control.width / 2 - window.innerWidth / 2),
+      };
+    });
+
     expect(dimensions.content, `Horizontal overflow at ${viewport.width}px`)
       .toBeLessThanOrEqual(dimensions.viewport + 1);
+    expect(dimensions.centerDelta, `Control is off-center at ${viewport.width}px`)
+      .toBeLessThanOrEqual(1);
   }
 });
 
-test('login screen has visible keyboard focus', async ({ page }) => {
+test('login swipe has visible keyboard focus', async ({ page }) => {
   await openLoginPage(page);
   await page.keyboard.press('Tab');
 
@@ -57,14 +74,16 @@ test('login screen has visible keyboard focus', async ({ page }) => {
     };
   });
 
-  expect(focusState.tag).not.toBe('body');
+  expect(focusState.tag).toBe('a');
   expect(focusState.hasOutline).toBe(true);
 });
 
-test('following the Telegram login link starts the server-side OIDC redirect', async ({ page }) => {
+test('partial swipe resets and completed swipe starts the server-side OIDC redirect', async ({ page }) => {
   await openLoginPage(page);
 
   await page.route('**/api/auth/telegram/login', async (route) => {
+    // Keep the mock response pending briefly so the in-flight success state can be inspected.
+    await new Promise((resolve) => setTimeout(resolve, 350));
     await route.fulfill({
       status: 200,
       contentType: 'text/html',
@@ -72,7 +91,48 @@ test('following the Telegram login link starts the server-side OIDC redirect', a
     });
   });
 
-  await page.getByRole('link', { name: /продолжить через telegram/i }).click();
-  await expect(page).toHaveURL(/\/api\/auth\/telegram\/login$/);
+  const control = page.locator('.telegram-swipe');
+  const thumb = page.locator('.telegram-swipe-thumb');
+  const initialThumb = await thumb.boundingBox();
+  const controlBounds = await control.boundingBox();
+
+  await page.mouse.move(
+    initialThumb.x + initialThumb.width / 2,
+    initialThumb.y + initialThumb.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    initialThumb.x + initialThumb.width / 2 + 45,
+    initialThumb.y + initialThumb.height / 2,
+    { steps: 5 },
+  );
+  await page.mouse.up();
+
+  await expect.poll(async () => thumb.evaluate((element) => {
+    const controlElement = element.closest('.telegram-swipe');
+    return Number(controlElement.style.getPropertyValue('--swipe-progress'));
+  })).toBe(0);
+  await expect(control).not.toHaveClass(/is-success/);
+
+  const resetThumb = await thumb.boundingBox();
+  await page.mouse.move(
+    resetThumb.x + resetThumb.width / 2,
+    resetThumb.y + resetThumb.height / 2,
+  );
+  await page.mouse.down();
+  await page.mouse.move(
+    controlBounds.x + controlBounds.width - 15,
+    resetThumb.y + resetThumb.height / 2,
+    { steps: 15 },
+  );
+  await page.mouse.up();
+
+  await expect(control).toHaveClass(/is-success/);
+  await expect(page.locator('.telegram-swipe-label')).toHaveText('Готово');
+  await expect.poll(() => page.locator('.telegram-swipe-check').evaluate(
+    (element) => getComputedStyle(element).opacity,
+  )).toBe('1');
+
+  await page.waitForURL(/\/api\/auth\/telegram\/login$/, { timeout: 4000 });
   await expect(page.getByText('Telegram authorization request received')).toBeVisible();
 });
