@@ -126,8 +126,9 @@ test('continues the active startup wave and converges at its next cycle boundary
 
   await expect.poll(async () => firstDot.evaluate((element) => {
     const animation = element.getAnimations()[0];
-    return animation ? Number(animation.currentTime ?? 0) % 3000 : 0;
-  }), { timeout: 6000, interval: 25 }).toBeGreaterThan(2200);
+    const phase = animation ? Number(animation.currentTime ?? 0) % 3000 : 0;
+    return phase > 1000 && phase < 1800;
+  }), { timeout: 6000, interval: 25 }).toBe(true);
 
   const phaseBeforeResponse = await firstDot.evaluate((element) => {
     const animation = element.getAnimations()[0];
@@ -149,7 +150,7 @@ test('continues the active startup wave and converges at its next cycle boundary
   expect(phaseAfterResponse).toBeGreaterThanOrEqual(phaseBeforeResponse - 50);
   expect(phaseAfterResponse).toBeLessThan(phaseBeforeResponse + 300);
 
-  const remainingCycleTime = 3000 - phaseBeforeResponse;
+  const remainingCycleTime = 3000 - phaseAfterResponse;
   await expect.poll(
     () => page.locator('.login-startup-orb').evaluate((orb) => orb.hidden),
     { timeout: remainingCycleTime + 1000, interval: 25 },
