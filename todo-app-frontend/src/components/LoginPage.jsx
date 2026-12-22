@@ -363,6 +363,17 @@ function LoginPage({
       };
     }
 
+    if (error) {
+      dots.hidden = true;
+      content.classList.add('is-ready', 'has-error');
+      content.setAttribute('aria-hidden', 'false');
+
+      return () => {
+        active = false;
+        clearSequence();
+      };
+    }
+
     if (!track || !link) {
       return () => {
         active = false;
@@ -430,17 +441,6 @@ function LoginPage({
     phaseRef.current = 'idle';
     setPhase('idle');
     paintProgress(0);
-
-    if (error) {
-      dots.hidden = true;
-      content.classList.add('is-ready', 'has-error');
-      content.setAttribute('aria-hidden', 'false');
-
-      return () => {
-        active = false;
-        clearSequence();
-      };
-    }
 
     if (isBootstrapping) {
       if (!reducedMotion && supportsAnimations) {
