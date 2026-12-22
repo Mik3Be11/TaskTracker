@@ -229,6 +229,7 @@ textarea:focus-visible, [tabindex="-1"]:focus-visible {
   min-height: 100vh;
   min-height: 100svh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   place-items: center;
   padding: max(24px, env(safe-area-inset-top)) 24px max(24px, env(safe-area-inset-bottom));
   overflow: hidden;
