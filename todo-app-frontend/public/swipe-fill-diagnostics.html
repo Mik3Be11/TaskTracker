@@ -33,10 +33,10 @@ function paint(v){
  track.setAttribute('aria-valuenow',String(Math.round(p*100)));track.setAttribute('aria-valuetext',p>=1?'Готово':'Прогресс '+Math.round(p*100)+' процентов');
 }
 function resetSlider(){
- window.clearTimeout(returnTimer);window.clearTimeout(clearTimer);track.classList.remove('dragging','clearing');track.classList.add('returning');label.textContent='Проведите для входа';paint(0);
+ window.clearTimeout(returnTimer);window.clearTimeout(clearTimer);label.textContent='Проведите для входа';if(p<=.003){track.classList.remove('dragging','returning','clearing');paint(0);return;}track.classList.remove('dragging','clearing');track.classList.add('returning');paint(0);
  returnTimer=window.setTimeout(()=>{track.classList.remove('returning');track.classList.add('clearing');paint(0);clearTimer=window.setTimeout(()=>{track.classList.remove('clearing');paint(0)},180)},320);
 }
-thumb.addEventListener('pointerdown',e=>{if(pointer!==null||!e.isPrimary)return;e.preventDefault();window.clearTimeout(returnTimer);window.clearTimeout(clearTimer);track.classList.remove('returning','clearing');pointer=e.pointerId;startX=e.clientX;startP=p;track.classList.add('dragging');thumb.setPointerCapture(e.pointerId)});
+thumb.addEventListener('pointerdown',e=>{if(pointer!==null||!e.isPrimary)return;e.preventDefault();window.clearTimeout(returnTimer);window.clearTimeout(clearTimer);const r=track.getBoundingClientRect(),h=thumb.getBoundingClientRect(),t=travel(),v=t>0?(h.left-r.left-track.clientLeft-inset)/t:p;track.classList.remove('returning','clearing');track.classList.add('dragging');paint(v);pointer=e.pointerId;startX=e.clientX;startP=p;thumb.setPointerCapture(e.pointerId)});
 thumb.addEventListener('pointermove',e=>{if(e.pointerId===pointer)paint(startP+(e.clientX-startX)/Math.max(1,travel()))});
 thumb.addEventListener('pointerup',e=>{if(e.pointerId!==pointer)return;pointer=null;track.classList.remove('dragging');if(p>=.84){paint(1);label.textContent='Готово';track.classList.add('success')}else if(p>0.003){resetSlider()}else{paint(0)}});
 thumb.addEventListener('pointercancel',e=>{if(e.pointerId!==pointer)return;pointer=null;if(p>0.003)resetSlider();else track.classList.remove('dragging')});
