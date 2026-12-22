@@ -6,30 +6,30 @@ import Icon from './Icon';
 const SWIPE_THRESHOLD = 0.84;
 const CLICK_SUPPRESSION_MS = 280;
 
+// One 3-second cycle contains four beats: 1 -> 2 -> 3 -> 2.
+// Dot 1 is shared by the end and start of adjacent iterations, so the
+// wave loops without repeating the first beat at the boundary.
 const DOT_WAVE_FRAMES = [
   [
+    { offset: 0, transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)' },
+    { offset: .08, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)', easing: 'cubic-bezier(.4,0,.2,1)' },
+    { offset: .92, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
+    { offset: 1, transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)', easing: 'cubic-bezier(.4,0,.2,1)' },
+  ],
+  [
     { offset: 0, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
-    { offset: .08, transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)', easing: 'cubic-bezier(.4,0,.2,1)' },
-    { offset: .18, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)', easing: 'cubic-bezier(.4,0,.2,1)' },
-    { offset: .78, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
-    { offset: .88, transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)', easing: 'cubic-bezier(.4,0,.2,1)' },
-    { offset: .98, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)', easing: 'cubic-bezier(.4,0,.2,1)' },
+    { offset: .17, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
+    { offset: .25, transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)', easing: 'cubic-bezier(.4,0,.2,1)' },
+    { offset: .33, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)', easing: 'cubic-bezier(.4,0,.2,1)' },
+    { offset: .67, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
+    { offset: .75, transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)', easing: 'cubic-bezier(.4,0,.2,1)' },
+    { offset: .83, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)', easing: 'cubic-bezier(.4,0,.2,1)' },
     { offset: 1, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
   ],
   [
     { offset: 0, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
-    { offset: .18, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
-    { offset: .28, transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)', easing: 'cubic-bezier(.4,0,.2,1)' },
-    { offset: .38, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)', easing: 'cubic-bezier(.4,0,.2,1)' },
-    { offset: .58, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
-    { offset: .68, transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)', easing: 'cubic-bezier(.4,0,.2,1)' },
-    { offset: .78, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)', easing: 'cubic-bezier(.4,0,.2,1)' },
-    { offset: 1, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
-  ],
-  [
-    { offset: 0, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
-    { offset: .38, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
-    { offset: .48, transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)', easing: 'cubic-bezier(.4,0,.2,1)' },
+    { offset: .42, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
+    { offset: .5, transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)', easing: 'cubic-bezier(.4,0,.2,1)' },
     { offset: .58, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)', easing: 'cubic-bezier(.4,0,.2,1)' },
     { offset: 1, transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
   ],
