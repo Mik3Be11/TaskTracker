@@ -163,7 +163,7 @@ def workspace_api():
     )
     db.commit()
 
-    actor = {"user": owner}
+    actor = {"user": owner, "users": {"owner": owner, "manager": manager, "member": member}}
     cache = MemoryCache()
     original_overrides = app.dependency_overrides.copy()
 
@@ -310,4 +310,52 @@ def test_member_cannot_create_categories_or_manage_workspace_roles(
     workspace_api,
 ):
     client, _, actor = workspace_api
-    actor["user"] = db_member = client  # replaced below to make the actor explicit
+    actor["user"] = actor["users"]["member"]
+
+    category_response = client.post(
+        "/categories",
+        headers=_workspace_headers(),
+        json={"name": "Member category"},
+    )
+    role_response = client.patch(
+        "/workspaces/members/manager-a",
+        headers=_workspace_headers(),
+        json={"role": "member"},
+    )
+    invitation_response = client.post(
+        "/invitations",
+        headers=_workspace_headers(),
+        json={"role": "member"},
+    )
+
+    assert category_response.status_code == 403
+    assert role_response.status_code == 403
+    assert invitation_response.status_code == 403
+
+
+def test_manager_cannot_issue_manager_invitation(workspace_api):
+    client, _, actor = workspace_api
+    actor["user"] = actor["users"]["manager"]
+
+    response = client.post(
+        "/invitations",
+        headers=_workspace_headers(),
+        json={"role": "manager"},
+    )
+
+    assert response.status_code == 403
+
+
+def test_manager_can_issue_member_invitation(workspace_api):
+    client, _, actor = workspace_api
+    actor["user"] = actor["users"]["manager"]
+
+    response = client.post(
+        "/invitations",
+        headers=_workspace_headers(),
+        json={"role": "member"},
+    )
+
+    assert response.status_code == 201
+    assert response.json()["workspace_id"] == "workspace-a"
+    assert response.json()["role"] == "member"
