@@ -115,7 +115,7 @@ async function revealLogin(){
   await flight.finished;
   orb.style.left=x+'px';orb.style.top=y+'px';orb.style.transform='translate(-50%,-50%) scale(1)';flight.cancel();
   orb.classList.add('logo');
-  await new Promise(resolve=>window.setTimeout(resolve,180));
+  await new Promise(resolve=>window.setTimeout(resolve,260));
   login.classList.add('ready');login.setAttribute('aria-hidden','false');track.tabIndex=0;
   const reveal=track.animate([{clipPath:'inset(0 100% 0 0 round 999px)'},{clipPath:'inset(0 0 0 0 round 999px)'}],{duration:390,easing:'cubic-bezier(.18,.76,.22,1)',fill:'forwards'});
   await reveal.finished;track.style.clipPath='inset(0 0 0 0 round 999px)';reveal.cancel();
