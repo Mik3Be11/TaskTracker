@@ -5,10 +5,6 @@ import Icon from './Icon';
 
 
 function LoginPage({ error, onRetry, invitationPending }) {
-  const handleTelegramLogin = () => {
-    window.location.assign(API_BASE_URL + '/auth/telegram/login');
-  };
-
   return (
     <main className="login-screen">
       <section className="login-aside" aria-label="О TaskTracker">
@@ -51,15 +47,15 @@ function LoginPage({ error, onRetry, invitationPending }) {
               : 'Используйте Telegram для безопасного входа. Пароль для TaskTracker не нужен.'}
           </p>
 
-          <button
+          <a
             className="telegram-login-button"
-            onClick={handleTelegramLogin}
-            type="button"
+            href={`${API_BASE_URL}/auth/telegram/login`}
+            target="_top"
           >
             <Icon name="telegram" size={20} />
             <span>Продолжить через Telegram</span>
             <Icon name="arrowUpRight" size={17} />
-          </button>
+          </a>
 
           <p className="login-security-note">
             После нажатия откроется страница подтверждения Telegram.
