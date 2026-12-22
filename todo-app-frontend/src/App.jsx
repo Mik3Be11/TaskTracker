@@ -74,11 +74,6 @@ function App() {
   };
 
 
-  if (loading) {
-    return <LoadingScreen />;
-  }
-
-
   if (user && error) {
     return (
       <LoadingScreen
@@ -88,12 +83,17 @@ function App() {
     );
   }
 
+  if (loading && user) {
+    return <LoadingScreen />;
+  }
+
   if (!user) {
     return (
       <LoginPage
         error={error}
         onRetry={loadApp}
         invitationPending={Boolean(pendingInvitationToken)}
+        isBootstrapping={loading && !error}
       />
     );
   }

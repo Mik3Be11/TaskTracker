@@ -2,6 +2,18 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 async function openLoginPage(page) {
+  await page.route('**/api/health/ready', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'ready',
+        database: 'ok',
+        cache: 'ok',
+      }),
+    });
+  });
+
   await page.route('**/api/auth/me', async (route) => {
     await route.fulfill({
       status: 401,
@@ -11,10 +23,58 @@ async function openLoginPage(page) {
   });
 
   await page.goto('/');
+  await expect(page.locator('.telegram-login-content'))
+    .toHaveClass(/is-ready/, { timeout: 15000 });
   await expect(
     page.getByRole('link', { name: /проведите для входа/i }),
   ).toBeVisible();
 }
+
+test('shows the three animated dots while backend readiness is pending', async ({ page }) => {
+  let releaseReadiness;
+  const readinessGate = new Promise((resolve) => {
+    releaseReadiness = resolve;
+  });
+
+  await page.route('**/api/health/ready', async (route) => {
+    await readinessGate;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'ready',
+        database: 'ok',
+        cache: 'ok',
+      }),
+    });
+  });
+
+  await page.route('**/api/auth/me', async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ detail: 'Authentication required' }),
+    });
+  });
+
+  await page.goto('/');
+  await page.waitForRequest((request) => request.url().endsWith('/api/health/ready'));
+
+  const dots = page.locator('.login-startup-dots');
+  await expect(dots).toBeVisible();
+  await expect(dots.locator('span')).toHaveCount(3);
+  await expect(page.locator('.telegram-login-content')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  );
+
+  const animationCounts = await dots.locator('span').evaluateAll((items) => (
+    items.map((item) => item.getAnimations().length)
+  ));
+  expect(animationCounts).toEqual([1, 1, 1]);
+
+  releaseReadiness();
+});
 
 test('login screen exposes an accessible Telegram swipe control', async ({ page }) => {
   await openLoginPage(page);

@@ -20,6 +20,13 @@ function getErrorMessage(error) {
     return detail;
   }
 
+  if (
+    error.code === 'SERVICE_NOT_READY' ||
+    error.response?.status === 503
+  ) {
+    return 'Сервис пока недоступен. Повторите попытку.';
+  }
+
   return 'Не удалось выполнить запрос';
 }
 
@@ -91,6 +98,21 @@ export function AppProvider({ children }) {
     setError(null);
 
     try {
+      // The bootstrap animation follows the same readiness check used by the
+      // backend health endpoint; it does not rely on an arbitrary delay.
+      const readinessResponse = await api.get('/health/ready');
+      const readiness = readinessResponse.data;
+
+      if (
+        readiness?.status !== 'ready' ||
+        readiness?.database !== 'ok' ||
+        readiness?.cache !== 'ok'
+      ) {
+        const readinessError = new Error('Backend is not ready');
+        readinessError.code = 'SERVICE_NOT_READY';
+        throw readinessError;
+      }
+
       const response = await api.get('/auth/me');
 
       setUser(response.data);
@@ -136,47 +158,47 @@ export function AppProvider({ children }) {
   }, [workspaces]);
 
 
-const refreshWorkspaces = useCallback(async (preferredWorkspaceId = null) => {
-  const response = await api.get('/workspaces');
+  const refreshWorkspaces = useCallback(async (preferredWorkspaceId = null) => {
+    const response = await api.get('/workspaces');
 
-  const availableWorkspaces = Array.isArray(response.data)
-    ? response.data
-    : [];
+    const availableWorkspaces = Array.isArray(response.data)
+      ? response.data
+      : [];
 
-  setWorkspaces(availableWorkspaces);
+    setWorkspaces(availableWorkspaces);
 
-  const preferredWorkspace = availableWorkspaces.find(
-    (workspace) => workspace.id === preferredWorkspaceId
-  );
+    const preferredWorkspace = availableWorkspaces.find(
+      (workspace) => workspace.id === preferredWorkspaceId
+    );
 
-  const existingWorkspace = availableWorkspaces.find(
-    (workspace) => workspace.id === currentWorkspaceId
-  );
+    const existingWorkspace = availableWorkspaces.find(
+      (workspace) => workspace.id === currentWorkspaceId
+    );
 
-  const personalWorkspace = availableWorkspaces.find(
-    (workspace) => workspace.kind === 'personal'
-  );
+    const personalWorkspace = availableWorkspaces.find(
+      (workspace) => workspace.kind === 'personal'
+    );
 
-  const nextWorkspace =
-    preferredWorkspace ??
-    existingWorkspace ??
-    personalWorkspace ??
-    availableWorkspaces[0] ??
-    null;
+    const nextWorkspace =
+      preferredWorkspace ??
+      existingWorkspace ??
+      personalWorkspace ??
+      availableWorkspaces[0] ??
+      null;
 
-  const nextId = nextWorkspace?.id ?? null;
+    const nextId = nextWorkspace?.id ?? null;
 
-  setCurrentWorkspaceId(nextId);
-  setActiveWorkspaceId(nextId);
+    setCurrentWorkspaceId(nextId);
+    setActiveWorkspaceId(nextId);
 
-  if (nextId) {
-    localStorage.setItem('tasktracker_workspace_id', nextId);
-  } else {
-    localStorage.removeItem('tasktracker_workspace_id');
-  }
+    if (nextId) {
+      localStorage.setItem('tasktracker_workspace_id', nextId);
+    } else {
+      localStorage.removeItem('tasktracker_workspace_id');
+    }
 
-  return availableWorkspaces;
-}, [currentWorkspaceId]);
+    return availableWorkspaces;
+  }, [currentWorkspaceId]);
 
 
   const logout = useCallback(async () => {

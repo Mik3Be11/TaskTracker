@@ -43,6 +43,43 @@ describe('TaskTracker interface primitives', () => {
     expect(screen.getByRole('heading', { name: 'Вход через Telegram' })).toHaveClass('sr-only');
   });
 
+  it('keeps the login control hidden while bootstrap is pending', () => {
+    const props = {
+      error: null,
+      onRetry: vi.fn(),
+      invitationPending: false,
+      isBootstrapping: true,
+    };
+    const { container, rerender } = render(<LoginPage {...props} />);
+
+    expect(container.querySelectorAll('.login-startup-dots span')).toHaveLength(3);
+    expect(container.querySelector('.telegram-login-content')).toHaveAttribute(
+      'aria-hidden',
+      'true',
+    );
+
+    rerender(<LoginPage {...props} isBootstrapping={false} />);
+
+    expect(container.querySelector('.telegram-login-content')).toHaveClass('is-ready');
+    expect(screen.getByRole('link', { name: /проведите для входа/i })).toBeInTheDocument();
+  });
+
+  it('exposes a retry action when bootstrap fails', () => {
+    const onRetry = vi.fn();
+
+    render(
+      <LoginPage
+        error="Сервис пока недоступен. Повторите попытку."
+        onRetry={onRetry}
+        invitationPending={false}
+      />,
+    );
+
+    expect(screen.getByRole('alert')).toHaveTextContent('Сервис пока недоступен');
+    fireEvent.click(screen.getByRole('button', { name: 'Повторить' }));
+    expect(onRetry).toHaveBeenCalledOnce();
+  });
+
   it('shows the success state when the swipe is completed with the keyboard', () => {
     const { container } = render(
       <LoginPage error={null} onRetry={vi.fn()} invitationPending={false} />,
