@@ -1,92 +1,158 @@
 <!doctype html>
 <html lang="ru">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090c11">
-  <title>TaskTracker — анимация входа</title>
-  <style>
-    :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;--bg:#0b0e13;--panel:#141a23;--line:#28313d;--text:#edf1f6;--muted:#8793a3;--soft:#aeb8c6;--blue:#229ed9}
-    *{box-sizing:border-box}body{margin:0;min-width:320px;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
-    .header{max-width:1120px;margin:0 auto;padding:32px 28px 20px}.nav{display:flex;gap:7px;flex-wrap:wrap;margin-bottom:26px}.nav a{font-size:12px;color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:8px}.nav a.active,.nav a:hover{background:#1a222d;color:var(--text)}
-    .eyebrow{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}h1{margin:9px 0 7px;font-size:clamp(25px,4vw,36px);letter-spacing:-.045em;font-weight:650}.lead{max-width:760px;margin:0;color:var(--soft);font-size:14px;line-height:1.55}
-    .controls{max-width:1120px;margin:0 auto;padding:0 28px 18px;display:flex;gap:8px;align-items:center;flex-wrap:wrap}button{min-height:36px;padding:0 13px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--soft);font:inherit;font-size:12px;cursor:pointer}button.primary{background:#17334a;border-color:#37688c;color:#d6edff}button:hover{border-color:#61748a;color:white}.status{font-size:11px;color:var(--muted);margin-left:auto}
-    .stage-wrap{max-width:1120px;margin:0 auto;padding:0 28px 24px}.stage{height:440px;position:relative;overflow:hidden;border:1px solid #2a3340;border-radius:15px;background:radial-gradient(ellipse at 50% 25%,rgba(29,66,94,.12),transparent 42%),#0d1118;box-shadow:0 28px 90px rgba(0,0,0,.32)}
-    .loader-origin{position:absolute;z-index:5;left:50%;top:33%;width:58px;height:58px;transform:translate(-50%,-50%);display:grid;place-items:center}
-    .dots-loader{position:absolute;inset:0}.dot{position:absolute;left:50%;top:50%;width:8px;height:8px;border-radius:50%;background:#79c5f5;transform:translate(-50%,-50%);opacity:.7}
-    .dot:first-child{transform:translate(-50%,-50%) translateX(-16px);animation:pulse 1.05s ease-in-out infinite}.dot:nth-child(2){animation:pulse 1.05s ease-in-out .16s infinite}.dot:last-child{transform:translate(-50%,-50%) translateX(16px);animation:pulse 1.05s ease-in-out .32s infinite}
-    @keyframes pulse{0%,60%,100%{opacity:.42;scale:.76}30%{opacity:1;scale:1.12}}
-    .dot-center{z-index:3;opacity:.72}
-    .dots-loader.converging .dot:first-child,.dots-loader.converging .dot:last-child{opacity:0;transform:translate(-50%,-50%) scale(.1);animation:none}
-    .dots-loader.converging .dot-center{width:58px;height:58px;opacity:1;background:#229ed9;animation:none;transition:width .32s cubic-bezier(.2,.8,.2,1),height .32s cubic-bezier(.2,.8,.2,1),opacity .2s}
-    .destination{position:absolute;z-index:2;left:clamp(24px,12%,130px);right:clamp(24px,12%,130px);bottom:76px;height:72px;border:1px solid #354050;border-radius:999px;background:linear-gradient(180deg,#1d232d,#191e27);overflow:hidden;display:flex;align-items:center;padding:5px}
-    .destination-label{position:absolute;inset:0;display:grid;place-items:center;color:#c2cad5;font-size:14px;pointer-events:none;transition:opacity .2s}.destination-thumb{position:relative;z-index:2;width:58px;height:58px;flex:none;border-radius:50%;background:#172a38;border:1px solid #35495e;overflow:hidden}
-    .destination-thumb img{width:100%;height:100%;display:block;opacity:0;transition:opacity .18s linear}.destination.landed .destination-thumb{background:transparent;border-color:transparent}.destination.landed .destination-thumb img{opacity:1}.destination.landed .destination-label{opacity:0}
-    .stage-caption{position:absolute;left:0;right:0;bottom:24px;text-align:center;color:#708093;font-size:10px;letter-spacing:.02em}
-    .details{max-width:1120px;margin:0 auto;padding:0 28px 60px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}.detail{padding:16px;border:1px solid var(--line);border-radius:11px;background:#121821}.detail strong{font-size:12px;display:block;margin-bottom:7px}.detail p{font-size:11px;color:var(--muted);line-height:1.5;margin:0}.source{max-width:1120px;margin:0 auto;padding:0 28px 48px;font-size:11px;color:var(--muted)}.source a{color:#8abde5;text-decoration:none}.source a:hover{text-decoration:underline}
-    @media(max-width:760px){.header,.controls{padding-left:17px;padding-right:17px}.stage-wrap{padding:0 12px 20px}.stage{height:420px}.destination{left:20px;right:20px;bottom:72px;height:66px}.destination-thumb{width:54px;height:54px}.details{grid-template-columns:1fr;padding-left:12px;padding-right:12px}.source{padding-left:17px;padding-right:17px}.status{width:100%;margin-left:0}}
-    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0e13">
+<meta name="color-scheme" content="dark">
+<title>TaskTracker — первый запуск</title>
+<style>
+:root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;--bg:#0b0e13;--blue:#229ed9;--line:#2a3441;--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}html,body{width:100%;min-width:320px;min-height:100%;margin:0;background:var(--bg)}body{min-height:100vh;min-height:100svh;overflow:hidden}
+.stage{position:relative;display:grid;min-height:100vh;min-height:100svh;place-items:center;overflow:hidden;background:var(--bg);isolation:isolate}
+.dots{position:absolute;z-index:4;left:50%;top:50%;display:flex;align-items:center;gap:10px;width:46px;height:16px;transform:translate(-50%,-50%)}
+.dots span{display:block;width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:#79c5f5;opacity:.35;transform:scale(.78);animation:breathe 960ms ease-in-out infinite}
+.dots span:nth-child(2){animation-delay:145ms}.dots span:nth-child(3){animation-delay:290ms}
+@keyframes breathe{0%,78%,100%{opacity:.34;transform:scale(.76)}38%{opacity:1;transform:scale(1.12)}}
+.login{position:absolute;z-index:2;left:50%;top:50%;width:min(408px,calc(100vw - 48px));transform:translate(-50%,-50%);opacity:0;pointer-events:none;transition:opacity 120ms linear}
+.login.ready{opacity:1;pointer-events:auto}
+.track{--p:0;--x:0px;--fill-width:29px;--fill-opacity:0;position:relative;display:block;width:100%;height:70px;padding:0;overflow:hidden;isolation:isolate;border:1px solid var(--line);border-radius:999px;outline:none;background:linear-gradient(180deg,#1d242e,#171d26);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 18px 48px rgba(0,0,0,.24);clip-path:inset(0 100% 0 0 round 999px);cursor:default;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.track:before{position:absolute;z-index:0;top:0;bottom:0;left:5px;width:var(--fill-width);border-radius:inherit;background:linear-gradient(90deg,rgba(34,158,217,.42),rgba(34,158,217,.18));opacity:var(--fill-opacity);content:"";transition:width 300ms var(--ease),opacity 150ms linear;pointer-events:none}
+.track.dragging:before{transition:none}
+.track:focus-visible{outline:2px solid rgba(112,190,242,.9);outline-offset:5px}
+.label{position:absolute;z-index:1;inset:0 68px 0 78px;display:grid;place-items:center;color:#c4cfdb;font-size:15px;font-weight:520;letter-spacing:-.015em;white-space:nowrap;opacity:calc(1 - var(--p)*1.25);transform:translateX(calc(var(--p)*8px));transition:opacity 110ms linear,transform 110ms linear;pointer-events:none}
+.thumb{position:absolute;z-index:2;top:5px;left:5px;display:grid;width:58px;height:58px;place-items:center;border:0;border-radius:50%;background:transparent;box-shadow:0 4px 13px rgba(0,0,0,.22);transform:translate3d(var(--x),0,0);transition:transform 300ms var(--ease);cursor:grab;touch-action:none;will-change:transform}
+.track.dragging .thumb{transition:none;cursor:grabbing}
+.thumb img{display:block;width:100%;height:100%;opacity:0;transition:opacity 170ms linear;pointer-events:none}
+.orb{position:absolute;z-index:5;left:50%;top:50%;display:grid;width:58px;height:58px;place-items:center;border-radius:50%;background:linear-gradient(180deg,#2aabee,#229ed9);box-shadow:0 5px 18px rgba(0,0,0,.25);opacity:0;transform:translate(-50%,-50%) scale(.1);pointer-events:none;will-change:left,top,transform,opacity}
+.orb img{display:block;width:100%;height:100%;opacity:0;pointer-events:none}.orb.logo img{opacity:1;transition:opacity 170ms linear}.orb.leave{opacity:0;transition:opacity 150ms linear}
+.error{position:absolute;left:50%;top:50%;display:grid;justify-items:center;gap:13px;width:min(360px,calc(100vw - 40px));transform:translate(-50%,-50%);color:#d7e0ea;text-align:center}
+.error[hidden]{display:none}.error p{margin:0;font-size:14px;line-height:1.5}
+.error button{min-height:38px;padding:0 15px;border:1px solid #354455;border-radius:9px;background:#17212c;color:#e7f2fc;font:inherit;font-size:12px;cursor:pointer}
+.sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+@media(max-width:480px){.track{height:66px}.thumb{width:54px;height:54px}.label{inset-inline:72px 64px;font-size:14px}.orb{width:54px;height:54px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.dots span{animation:none;opacity:.78;transform:none}}
+</style>
 </head>
 <body>
-  <header class="header">
-    <nav class="nav"><a href="workspace-motion-concepts.html">Пространства</a><a href="loading-concepts.html">Загрузка</a><a class="active" href="login-transition-concepts.html">Переход к логотипу</a><a href="palette-concepts.html">Палитры</a><a href="swipe-fill-diagnostics.html">Слайдер</a></nav>
-    <div class="eyebrow">Login motion · three dots to Telegram</div>
-    <h1>Точки → перелёт → Telegram</h1>
-    <p class="lead">Три точки пульсируют во время первого входа. При готовности они сходятся в круг, который перелетает к началу слайдера. Уже на месте круг сменяется оригинальным логотипом Telegram.</p>
-  </header>
-  <div class="controls"><button class="primary" id="play">Воспроизвести</button><button id="reset">Сбросить</button><span class="status" id="status" aria-live="polite">Точки загружают приложение</span></div>
-  <div class="stage-wrap"><section class="stage" id="stage" aria-label="Концепт анимации входа">
-    <div class="loader-origin"><div class="dots-loader" id="dots"><span class="dot"></span><span class="dot dot-center" id="centerDot"></span><span class="dot"></span></div></div>
-    <div class="destination" id="destination"><div class="destination-label">Проведите для входа</div><div class="destination-thumb" id="destinationThumb"><img src="/telegram-logo-reference.svg" alt="Официальный логотип Telegram"></div></div>
-    <div class="stage-caption">Анимация демонстрационная — реальный переход должен запускаться после завершения проверки сессии.</div>
-  </section></div>
-  <section class="details">
-    <article class="detail"><strong>1. Загрузка</strong><p>Три небольшие точки последовательно меняют размер и яркость. Без текста и крупной заставки.</p></article>
-    <article class="detail"><strong>2. Сборка и перелёт</strong><p>Точки сходятся в один круг. Он проходит по короткой дуге к началу слайдера, не вращаясь.</p></article>
-    <article class="detail"><strong>3. Логотип</strong><p>Круг сменяется оригинальным Telegram SVG. Сам знак не деформируется, не перекрашивается и не вращается.</p></article>
+<main class="stage" id="stage">
+  <div class="dots" id="dots" aria-hidden="true"><span></span><span></span><span></span></div>
+  <section class="login" id="login" aria-hidden="true">
+    <div class="track" id="track" role="slider" tabindex="-1" aria-label="Проведите вправо для входа через Telegram" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Готов к входу">
+      <span class="label" id="label">Проведите для входа</span>
+      <span class="thumb" id="thumb" aria-hidden="true"><img src="/telegram-logo-reference.svg" alt=""></span>
+    </div>
   </section>
-  <div class="source">Референс анимации: <a href="https://lottiefiles.com/free-animation/three-dots-pulse-loader-XySNzY6vhr" target="_blank" rel="noreferrer">Three Dots Pulse Loader · LottieFiles</a> (0,73 KB dotLottie, 1,8 KB JSON, Lottie Simple License).</div>
-  <script>
-    const dots=document.getElementById('dots');
-    const center=document.getElementById('centerDot');
-    const destination=document.getElementById('destination');
-    const thumb=document.getElementById('destinationThumb');
-    const status=document.getElementById('status');
-    let timers=[],flightAnimation=null;
-    const later=(fn,ms)=>timers.push(window.setTimeout(fn,ms));
-    function reset(){
-      timers.forEach(window.clearTimeout);timers=[];flightAnimation?.cancel();flightAnimation=null;
-      dots.classList.remove('converging');center.style.removeProperty('opacity');
-      destination.classList.remove('landed');
-      status.textContent='Точки загружают приложение';
-    }
-    function play(){
-      reset();
-      if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-        dots.classList.add('converging');center.style.opacity='0';destination.classList.add('landed');status.textContent='Логотип на месте';return;
-      }
-      status.textContent='Подготавливаем сессию';
-      later(()=>{
-        dots.classList.add('converging');status.textContent='Собираем знак';
-      },650);
-      later(()=>{
-        const from=center.getBoundingClientRect(),to=thumb.getBoundingClientRect();
-        const dx=to.left+to.width/2-(from.left+from.width/2);
-        const dy=to.top+to.height/2-(from.top+from.height/2);
-        flightAnimation=center.animate([
-          {transform:'translate(-50%,-50%)'},
-          {transform:'translate(calc(-50% + '+(dx*.5)+'px),calc(-50% + '+(dy*.5-25)+'px))',offset:.5},
-          {transform:'translate(calc(-50% + '+dx+'px),calc(-50% + '+dy+'px))'}
-        ],{duration:720,easing:'cubic-bezier(.16,.76,.28,1)',fill:'forwards'});
-        status.textContent='Перелетаем к слайдеру';
-      },1050);
-      later(()=>{
-        center.style.opacity='0';destination.classList.add('landed');status.textContent='Логотип на месте';
-      },1840);
-    }
-    document.getElementById('play').addEventListener('click',play);
-    document.getElementById('reset').addEventListener('click',reset);
-  </script>
+  <div class="orb" id="orb" aria-hidden="true"><img src="/telegram-logo-reference.svg" alt=""></div>
+  <section class="error" id="error" hidden role="alert"><p>Не удалось подключиться к сервису.</p><button id="retry" type="button">Повторить</button></section>
+  <span class="sr" id="status" aria-live="polite" aria-atomic="true">Проверяем подключение.</span>
+</main>
+<script>
+const stage=document.getElementById('stage'),dots=document.getElementById('dots'),dotItems=[...dots.children],orb=document.getElementById('orb');
+const login=document.getElementById('login'),track=document.getElementById('track'),thumb=document.getElementById('thumb'),thumbLogo=thumb.querySelector('img');
+const label=document.getElementById('label'),errorState=document.getElementById('error'),status=document.getElementById('status'),retry=document.getElementById('retry');
+const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+const INSET=5,THRESHOLD=.84;
+let progress=0,pointerId=null,startX=0,startProgress=0,generation=0,booted=false;
+
+async function requestJson(path){
+  const response=await fetch(path,{method:'GET',credentials:'include',cache:'no-store',headers:{'X-Requested-With':'XMLHttpRequest'}});
+  let data=null;try{data=await response.json()}catch{}
+  return {response,data};
+}
+function paint(value){
+  progress=Math.max(0,Math.min(1,value));
+  const travel=Math.max(0,track.clientWidth-thumb.offsetWidth-INSET*2);
+  const x=progress*travel,fill=thumb.offsetWidth/2+x;
+  track.style.setProperty('--p',String(progress));
+  track.style.setProperty('--x',x+'px');
+  track.style.setProperty('--fill-width',fill+'px');
+  track.style.setProperty('--fill-opacity',progress>0?'1':'0');
+  track.setAttribute('aria-valuenow',String(Math.round(progress*100)));
+  track.setAttribute('aria-valuetext',progress>=1?'Готово':'Прогресс '+Math.round(progress*100)+' процентов');
+}
+function resetVisuals(){
+  booted=false;dots.hidden=false;dots.style.opacity='1';
+  dotItems.forEach(dot=>{dot.getAnimations().forEach(a=>a.cancel());dot.style.removeProperty('opacity');dot.style.removeProperty('transform')});
+  orb.getAnimations().forEach(a=>a.cancel());orb.classList.remove('logo','leave');
+  orb.style.left='50%';orb.style.top='50%';orb.style.opacity='0';orb.style.transform='translate(-50%,-50%) scale(.1)';
+  orb.querySelector('img').style.removeProperty('opacity');
+  login.classList.remove('ready');login.setAttribute('aria-hidden','true');
+  track.tabIndex=-1;track.classList.remove('dragging','success','has-progress');
+  track.style.clipPath='inset(0 100% 0 0 round 999px)';thumbLogo.style.removeProperty('opacity');
+  errorState.hidden=true;progress=0;paint(0);
+}
+async function revealLogin(){
+  if(booted)return;booted=true;status.textContent='Сервис готов. Открываем вход.';
+  if(reduced.matches){
+    dots.hidden=true;login.classList.add('ready');login.setAttribute('aria-hidden','false');track.tabIndex=0;
+    track.style.clipPath='inset(0 0 0 0 round 999px)';thumbLogo.style.opacity='1';return;
+  }
+  await Promise.all([
+    dotItems[0].animate([{transform:'translateX(17px) scale(1)',opacity:1},{transform:'translateX(0) scale(.12)',opacity:0}],{duration:230,easing:'cubic-bezier(.25,.8,.25,1)',fill:'forwards'}).finished,
+    dotItems[1].animate([{transform:'scale(1)',opacity:1},{transform:'scale(.12)',opacity:0}],{duration:190,easing:'ease-in',fill:'forwards'}).finished,
+    dotItems[2].animate([{transform:'translateX(-17px) scale(1)',opacity:1},{transform:'translateX(0) scale(.12)',opacity:0}],{duration:230,easing:'cubic-bezier(.25,.8,.25,1)',fill:'forwards'}).finished,
+    orb.animate([{transform:'translate(-50%,-50%) scale(.08)',opacity:0},{transform:'translate(-50%,-50%) scale(1)',opacity:1}],{duration:260,easing:'cubic-bezier(.16,.82,.22,1)',fill:'forwards'}).finished
+  ]);
+  dots.hidden=true;orb.style.transform='translate(-50%,-50%) scale(1)';orb.style.opacity='1';
+  const sr=stage.getBoundingClientRect(),tr=track.getBoundingClientRect(),size=thumb.getBoundingClientRect().width||58;
+  const x=tr.left-sr.left+1+INSET+size/2,y=tr.top-sr.top+tr.height/2,dx=x-sr.width/2,dy=y-sr.height/2;
+  orb.style.left=(sr.width/2)+'px';orb.style.top=(sr.height/2)+'px';
+  const flight=orb.animate([
+    {transform:'translate(-50%,-50%) translate3d(0,0,0) scale(1)'},
+    {transform:'translate(-50%,-50%) translate3d('+(dx*.52)+'px,'+(dy*.52-22)+'px,0) scale(1.035)',offset:.56},
+    {transform:'translate(-50%,-50%) translate3d('+dx+'px,'+dy+'px,0) scale(1)'}
+  ],{duration:690,easing:'cubic-bezier(.16,.78,.22,1)',fill:'forwards'});
+  await flight.finished;
+  orb.style.left=x+'px';orb.style.top=y+'px';orb.style.transform='translate(-50%,-50%) scale(1)';flight.cancel();
+  login.classList.add('ready');login.setAttribute('aria-hidden','false');track.tabIndex=0;orb.classList.add('logo');
+  const reveal=track.animate([{clipPath:'inset(0 100% 0 0 round 999px)'},{clipPath:'inset(0 0 0 0 round 999px)'}],{duration:390,easing:'cubic-bezier(.18,.76,.22,1)',fill:'forwards'});
+  await reveal.finished;track.style.clipPath='inset(0 0 0 0 round 999px)';reveal.cancel();
+  await Promise.all([
+    thumbLogo.animate([{opacity:0},{opacity:1}],{duration:170,easing:'linear',fill:'forwards'}).finished,
+    orb.animate([{opacity:1},{opacity:0}],{duration:170,easing:'linear',fill:'forwards'}).finished
+  ]);
+  orb.style.opacity='0';thumbLogo.style.opacity='1';status.textContent='Вход готов.';
+}
+function showError(){dots.hidden=true;orb.style.opacity='0';errorState.hidden=false;status.textContent='Не удалось подключиться к сервису.'}
+async function bootstrap(){
+  const current=++generation;resetVisuals();status.textContent='Проверяем подключение.';
+  try{
+    const [health,auth]=await Promise.all([requestJson('/api/health/ready'),requestJson('/api/auth/me')]);
+    if(current!==generation)return;
+    const ready=health.response.ok&&health.data?.status==='ready'&&health.data?.database==='ok'&&health.data?.cache==='ok';
+    if(!ready)throw new Error('Backend is not ready ('+health.response.status+')');
+    if(auth.response.status===401){await revealLogin();return}
+    if(!auth.response.ok)throw new Error('Session check failed ('+auth.response.status+')');
+    const ws=await requestJson('/api/workspaces');
+    if(!ws.response.ok||!Array.isArray(ws.data))throw new Error('Workspace bootstrap failed ('+ws.response.status+')');
+    if(current===generation)location.replace('/');
+  }catch(err){if(current!==generation)return;console.error('TaskTracker bootstrap:',err);showError()}
+}
+function finishSwipe(){
+  track.classList.remove('dragging');
+  if(progress>=THRESHOLD){paint(1);track.classList.add('success');label.textContent='Готово';status.textContent='Свайп завершён.'}
+  else{paint(0);label.textContent='Проведите для входа'}
+}
+thumb.addEventListener('pointerdown',e=>{
+  if(pointerId!==null||!e.isPrimary||track.classList.contains('success'))return;
+  e.preventDefault();pointerId=e.pointerId;startX=e.clientX;startProgress=progress;track.classList.add('dragging');thumb.setPointerCapture(e.pointerId);
+});
+thumb.addEventListener('pointermove',e=>{
+  if(e.pointerId!==pointerId)return;
+  const travel=Math.max(1,track.clientWidth-thumb.offsetWidth-INSET*2);paint(startProgress+(e.clientX-startX)/travel);
+});
+thumb.addEventListener('pointerup',e=>{if(e.pointerId!==pointerId)return;pointerId=null;finishSwipe()});
+thumb.addEventListener('pointercancel',e=>{if(e.pointerId!==pointerId)return;pointerId=null;track.classList.remove('dragging');paint(0)});
+track.addEventListener('keydown',e=>{
+  if(track.classList.contains('success'))return;
+  if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();paint(progress+.1)}
+  else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();paint(progress-.1)}
+  else if(e.key==='Home'||e.key==='Escape'){e.preventDefault();paint(0)}
+  else if(e.key==='End'||e.key==='Enter'||e.key===' '){e.preventDefault();paint(1);finishSwipe()}
+});
+addEventListener('resize',()=>paint(progress));retry.addEventListener('click',bootstrap);
+paint(0);bootstrap();
+</script>
 </body>
 </html>
