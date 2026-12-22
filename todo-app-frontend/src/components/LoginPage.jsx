@@ -85,6 +85,7 @@ function LoginPage({ error, onRetry, invitationPending }) {
 
   const handleClick = (event) => {
     if (allowNavigationRef.current) {
+      allowNavigationRef.current = false;
       return;
     }
 
@@ -244,7 +245,7 @@ function LoginPage({ error, onRetry, invitationPending }) {
       <div className="telegram-login-content">
         <a
           ref={linkRef}
-          className={`telegram-swipe${phase === 'success' ? ' is-success' : ''}${phase === 'redirecting' ? ' is-redirecting' : ''}`}
+          className={`telegram-swipe${phase !== 'idle' ? ' is-success' : ''}${phase === 'redirecting' ? ' is-redirecting' : ''}`}
           href={`${API_BASE_URL}/auth/telegram/login`}
           target="_top"
           aria-label="Войти через Telegram. Проведите вправо или нажмите Enter."
