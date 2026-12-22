@@ -164,6 +164,7 @@
     <nav class="lab-nav">
       <a class="active" href="workspace-motion-concepts.html">Пространства</a>
       <a href="loading-concepts.html">Загрузка</a>
+      <a href="login-transition-concepts.html">Переход к логотипу</a>
       <a href="palette-concepts.html">Цветовые системы</a>
           <a href="swipe-fill-diagnostics.html">Слайдер</a>
     </nav>
@@ -175,10 +176,10 @@
   <section class="lab-controls" aria-label="Параметры концепта">
     <div class="control-group">
       <span class="control-label">Анимация перехода</span>
-      <button class="choice active" data-motion="flip">Flip</button>
+      <button class="choice" data-motion="flip">Flip</button>
       <button class="choice" data-motion="cube">Cube</button>
       <button class="choice" data-motion="carousel">Carousel</button>
-      <button class="choice" data-motion="depth">Depth</button>
+      <button class="choice active" data-motion="depth">Depth</button>
       <button class="choice" data-motion="fade">Fade</button>
       <button class="choice" data-motion="none">Без анимации</button>
     </div>
@@ -239,7 +240,7 @@
     </main>
   </div>
   <div class="backdrop" id="backdrop"></div>
-  <p class="variant-caption" id="variantCaption">Flip: плоскость текущего контента поворачивается вокруг вертикальной оси, затем появляется следующая. Переворот заметен, но остаётся в пределах рабочей области.</p>
+  <p class="variant-caption" id="variantCaption">Depth: текущий экран отдаляется и растворяется, новый появляется ближе. Переход создаёт ощущение глубины, но не перегружает переключение.</p>
 
   <section class="logo-check">
     <h3>Логотип Telegram: сравнение источников</h3>
@@ -262,7 +263,7 @@
       {id:'konomic',name:'Konomic',kind:'Командное',initial:'K',title:'Задачи команды',tasks:[['Подготовить релиз','Разработка · Высокий приоритет','Сегодня',false],['Согласовать API-контракт','Аналитика','Завтра',false],['Проверить интеграцию','Backend','Четверг',false],['Обновить документацию','Выполнено','Вчера',true]]},
       {id:'studio',name:'Side Projects',kind:'Проектное',initial:'S',title:'Проекты',tasks:[['Подготовить прототип','Design','Сегодня',false],['Собрать обратную связь','Исследование','Пятница',false],['Опубликовать заметки','Контент','Воскресенье',false]]}
     ];
-    let currentIndex=0, motion='flip', menuMode='inline', submenuOpen=false, busy=false;
+    let currentIndex=0, motion='depth', menuMode='inline', submenuOpen=false, busy=false;
     const avatarButton=document.getElementById('avatarButton');
     const profileMenu=document.getElementById('profileMenu');
     const backdrop=document.getElementById('backdrop');
