@@ -5,6 +5,7 @@ import Icon from './Icon';
 
 const SWIPE_THRESHOLD = 0.84;
 const CLICK_SUPPRESSION_MS = 280;
+const DOT_WAVE_DURATION = 3000;
 
 // One 3-second cycle contains four beats: 1 -> 2 -> 3 -> 2.
 // Dot 1 is shared by the end and start of adjacent iterations, so the
@@ -63,6 +64,7 @@ function LoginPage({
   const sequenceRef = useRef(0);
   const animationsRef = useRef([]);
   const startupTimeoutsRef = useRef([]);
+  const waveStartedAtRef = useRef(null);
 
   const [phase, setPhase] = useState('idle');
 
@@ -364,6 +366,7 @@ function LoginPage({
     }
 
     if (error) {
+      waveStartedAtRef.current = null;
       dots.hidden = true;
       content.classList.add('is-ready', 'has-error');
       content.setAttribute('aria-hidden', 'false');
@@ -444,13 +447,27 @@ function LoginPage({
 
     if (isBootstrapping) {
       if (!reducedMotion && supportsAnimations) {
+        if (waveStartedAtRef.current === null) {
+          waveStartedAtRef.current = performance.now();
+        }
+
+        const elapsed = Math.max(
+          0,
+          performance.now() - waveStartedAtRef.current,
+        );
+        const wavePhase = elapsed % DOT_WAVE_DURATION;
+
         dotItems.forEach((dot, index) => {
-          animate(dot, DOT_WAVE_FRAMES[index], {
-            duration: 3000,
+          const animation = animate(dot, DOT_WAVE_FRAMES[index], {
+            duration: DOT_WAVE_DURATION,
             iterations: Infinity,
             fill: 'both',
             easing: 'linear',
           });
+
+          animation.pause();
+          animation.currentTime = wavePhase;
+          animation.play();
         });
       }
 
@@ -460,7 +477,13 @@ function LoginPage({
       };
     }
 
-    if (reducedMotion || !supportsAnimations) {
+    const waveStartedAt = waveStartedAtRef.current;
+    const waveElapsed = waveStartedAt === null
+      ? null
+      : Math.max(0, performance.now() - waveStartedAt);
+
+    if (reducedMotion || !supportsAnimations || waveElapsed === null) {
+      waveStartedAtRef.current = null;
       setLoginReady();
 
       return () => {
@@ -469,19 +492,29 @@ function LoginPage({
       };
     }
 
+    const wavePhase = waveElapsed % DOT_WAVE_DURATION;
+
     const revealLogin = async () => {
       dots.classList.add('is-settling');
 
-      const finalWave = dotItems.map((dot, index) => animate(
-        dot,
-        DOT_WAVE_FRAMES[index],
-        {
-          duration: 3000,
-          iterations: 2,
-          fill: 'both',
-          easing: 'linear',
-        },
-      ));
+      const finalWave = dotItems.map((dot, index) => {
+        const animation = animate(
+          dot,
+          DOT_WAVE_FRAMES[index],
+          {
+            duration: DOT_WAVE_DURATION,
+            iterations: 1,
+            fill: 'both',
+            easing: 'linear',
+          },
+        );
+
+        animation.pause();
+        animation.currentTime = wavePhase;
+        animation.play();
+
+        return animation;
+      });
 
       const waveResults = await Promise.all(
         finalWave.map((animation) => animation.finished.then(() => true).catch(() => false)),
@@ -491,30 +524,31 @@ function LoginPage({
         return;
       }
 
+      waveStartedAtRef.current = null;
       orb.hidden = false;
 
       const convergence = [
         animate(
           dotItems[0],
           [
-            { transform: 'translateX(17px) scale(.78)', opacity: .48 },
-            { transform: 'translateX(0) scale(.04)', opacity: 0 },
+            { transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)' },
+            { transform: 'translateX(0) scale(.04)', opacity: 0, filter: 'brightness(.9)' },
           ],
           { duration: 620, easing: 'cubic-bezier(.22,.72,.18,1)', fill: 'forwards' },
         ),
         animate(
           dotItems[1],
           [
-            { transform: 'scale(.78)', opacity: .48 },
-            { transform: 'scale(.04)', opacity: 0 },
+            { transform: 'scale(.78)', opacity: .48, filter: 'brightness(.9)' },
+            { transform: 'scale(.04)', opacity: 0, filter: 'brightness(.9)' },
           ],
           { duration: 580, easing: 'cubic-bezier(.22,.72,.18,1)', fill: 'forwards' },
         ),
         animate(
           dotItems[2],
           [
-            { transform: 'translateX(-17px) scale(.78)', opacity: .48 },
-            { transform: 'translateX(0) scale(.04)', opacity: 0 },
+            { transform: 'translateX(-17px) scale(.78)', opacity: .48, filter: 'brightness(.9)' },
+            { transform: 'translateX(0) scale(.04)', opacity: 0, filter: 'brightness(.9)' },
           ],
           { duration: 620, easing: 'cubic-bezier(.22,.72,.18,1)', fill: 'forwards' },
         ),
