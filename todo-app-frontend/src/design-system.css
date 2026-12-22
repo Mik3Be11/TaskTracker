@@ -721,6 +721,7 @@ body { color-scheme: dark; }
 
 /* Approved startup, loading and workspace transitions */
 .login-screen.login-screen-swipe {
+  position: relative;
   background: #0b0e13;
 }
 
