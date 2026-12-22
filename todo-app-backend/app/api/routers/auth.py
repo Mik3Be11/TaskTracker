@@ -19,6 +19,16 @@ from app.services.auth import AuthService
 
 logger = logging.getLogger(__name__)
 
+
+def _require_telegram_oauth():
+    settings = get_settings()
+    if not settings.telegram_oauth_configured:
+        raise HTTPException(
+            status_code=503,
+            detail="Telegram sign-in is not configured for this Preview deployment",
+        )
+    return settings
+
 router = APIRouter(
     prefix="/auth",
     tags=["Authentication"],
@@ -27,7 +37,7 @@ router = APIRouter(
 
 @router.get("/telegram/login", include_in_schema=False)
 async def telegram_login(request: Request):
-    settings = get_settings()
+    settings = _require_telegram_oauth()
     telegram = oauth.create_client("telegram")
 
     return await telegram.authorize_redirect(
@@ -41,6 +51,7 @@ async def telegram_callback(
     request: Request,
     db: Session = Depends(get_db),
 ):
+    _require_telegram_oauth()
     telegram = oauth.create_client("telegram")
 
     try:

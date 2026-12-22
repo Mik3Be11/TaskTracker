@@ -46,8 +46,8 @@ class Settings:
 
     cors_allowed_origins: list[str]
 
-    telegram_client_id: str
-    telegram_client_secret: str
+    telegram_client_id: str | None
+    telegram_client_secret: str | None
     telegram_redirect_uri: str
 
     frontend_url: str
@@ -57,6 +57,10 @@ class Settings:
     api_root_path: str
     upstash_redis_rest_url: str | None
     upstash_redis_rest_token: str | None
+
+    @property
+    def telegram_oauth_configured(self) -> bool:
+        return bool(self.telegram_client_id and self.telegram_client_secret)
 
 
 @lru_cache(maxsize=1)
@@ -86,6 +90,19 @@ def get_settings() -> Settings:
     # legacy Vercel KV aliases. The application always uses the REST client
     # in serverless deployments.
     is_vercel = os.getenv("VERCEL") == "1"
+    vercel_environment = (
+        os.getenv("VERCEL_ENV", "preview").strip().lower()
+        if is_vercel else ""
+    )
+
+    telegram_client_id = os.getenv("TELEGRAM_CLIENT_ID", "").strip() or None
+    telegram_client_secret = os.getenv("TELEGRAM_CLIENT_SECRET", "").strip() or None
+    if bool(telegram_client_id) != bool(telegram_client_secret):
+        raise RuntimeError(
+            "TELEGRAM_CLIENT_ID and TELEGRAM_CLIENT_SECRET must be configured together"
+        )
+    if not telegram_client_id and not (is_vercel and vercel_environment == "preview"):
+        raise RuntimeError("Telegram OIDC credentials are required outside Preview")
 
     upstash_url = (
         os.getenv("UPSTASH_REDIS_REST_URL")
@@ -139,10 +156,7 @@ def get_settings() -> Settings:
         or "tasktracker"
     )
     if is_vercel:
-        runtime_environment = (
-            os.getenv("VERCEL_ENV", "preview").strip().lower()
-            or "preview"
-        )
+        runtime_environment = vercel_environment or "preview"
         cache_key_prefix = f"{cache_namespace}:{runtime_environment}"
         if runtime_environment != "production":
             branch = (
@@ -175,12 +189,8 @@ def get_settings() -> Settings:
 
         cors_allowed_origins=cors_origins,
 
-        telegram_client_id=_get_required_env(
-            "TELEGRAM_CLIENT_ID"
-        ),
-        telegram_client_secret=_get_required_env(
-            "TELEGRAM_CLIENT_SECRET"
-        ),
+        telegram_client_id=telegram_client_id,
+        telegram_client_secret=telegram_client_secret,
         telegram_redirect_uri=_get_required_env(
             "TELEGRAM_REDIRECT_URI"
         ),
