@@ -9,7 +9,7 @@
 main{position:relative;display:grid;min-height:100vh;min-height:100svh;place-items:center;overflow:hidden;background:#0b0e13}
 .track{--p:0;--x:0px;--fill-width:0px;--fill-opacity:0;position:relative;width:min(408px,calc(100vw - 48px));height:70px;padding:0;overflow:hidden;isolation:isolate;border:1px solid var(--line);border-radius:999px;outline:none;background:linear-gradient(180deg,#1d242e,#171d26);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 18px 48px rgba(0,0,0,.24);cursor:default;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
 .track:before{position:absolute;z-index:0;top:0;bottom:0;left:5px;width:var(--fill-width);border-radius:inherit;background:linear-gradient(90deg,rgba(34,158,217,.42),rgba(34,158,217,.18));opacity:var(--fill-opacity);content:"";transition:width 300ms cubic-bezier(.2,.8,.2,1),opacity 300ms cubic-bezier(.2,.8,.2,1);pointer-events:none}
-.track.dragging:before{transition:none}.track:focus-visible{outline:2px solid rgba(112,190,242,.9);outline-offset:5px}
+.track.dragging:before{transition:none}.track.clearing:before{transition:opacity 150ms linear}.track:focus-visible{outline:2px solid rgba(112,190,242,.9);outline-offset:5px}
 .label{position:absolute;z-index:1;inset:0 68px 0 78px;display:grid;place-items:center;color:#c4cfdb;font-size:15px;font-weight:520;letter-spacing:-.015em;white-space:nowrap;opacity:calc(1 - var(--p)*1.25);transform:translateX(calc(var(--p)*8px));transition:opacity 110ms linear,transform 110ms linear;pointer-events:none}
 .thumb{position:absolute;z-index:2;top:5px;left:5px;display:grid;width:58px;height:58px;place-items:center;border:0;border-radius:50%;background:transparent;box-shadow:0 4px 13px rgba(0,0,0,.22);transform:translate3d(var(--x),0,0);transition:transform 300ms cubic-bezier(.2,.8,.2,1);cursor:grab;touch-action:none;will-change:transform}
 .track.dragging .thumb{transition:none;cursor:grabbing}.thumb img{display:block;width:100%;height:100%;pointer-events:none}
@@ -25,24 +25,28 @@ main{position:relative;display:grid;min-height:100vh;min-height:100svh;place-ite
 </main>
 <script>
 const track=document.getElementById('track'),thumb=document.getElementById('thumb'),label=document.getElementById('label'),inset=5;
-let p=0,pointer=null,startX=0,startP=0;
+let p=0,pointer=null,startX=0,startP=0,returnTimer=null,clearTimer=null;
 function travel(){return Math.max(0,track.clientWidth-thumb.offsetWidth-inset*2)}
 function paint(v){
- p=Math.max(0,Math.min(1,v));const x=p*travel(),w=p>0?thumb.offsetWidth/2+x:0;
- track.style.setProperty('--p',String(p));track.style.setProperty('--x',x+'px');track.style.setProperty('--fill-width',w+'px');track.style.setProperty('--fill-opacity',p>0?'1':'0');
+ p=Math.max(0,Math.min(1,v));const returning=track.classList.contains('returning');const x=p*travel(),w=p>0?thumb.offsetWidth/2+x:(returning?thumb.offsetWidth/2:0);
+ track.style.setProperty('--p',String(p));track.style.setProperty('--x',x+'px');track.style.setProperty('--fill-width',w+'px');track.style.setProperty('--fill-opacity',p>0||returning?'1':'0');
  track.setAttribute('aria-valuenow',String(Math.round(p*100)));track.setAttribute('aria-valuetext',p>=1?'Готово':'Прогресс '+Math.round(p*100)+' процентов');
 }
-thumb.addEventListener('pointerdown',e=>{if(pointer!==null||!e.isPrimary)return;e.preventDefault();pointer=e.pointerId;startX=e.clientX;startP=p;track.classList.add('dragging');thumb.setPointerCapture(e.pointerId)});
+function resetSlider(){
+ window.clearTimeout(returnTimer);window.clearTimeout(clearTimer);track.classList.remove('dragging','clearing');track.classList.add('returning');label.textContent='Проведите для входа';paint(0);
+ returnTimer=window.setTimeout(()=>{track.classList.remove('returning');track.classList.add('clearing');paint(0);clearTimer=window.setTimeout(()=>track.classList.remove('clearing'),180)},320);
+}
+thumb.addEventListener('pointerdown',e=>{if(pointer!==null||!e.isPrimary)return;e.preventDefault();window.clearTimeout(returnTimer);window.clearTimeout(clearTimer);track.classList.remove('returning','clearing');pointer=e.pointerId;startX=e.clientX;startP=p;track.classList.add('dragging');thumb.setPointerCapture(e.pointerId)});
 thumb.addEventListener('pointermove',e=>{if(e.pointerId===pointer)paint(startP+(e.clientX-startX)/Math.max(1,travel()))});
-thumb.addEventListener('pointerup',e=>{if(e.pointerId!==pointer)return;pointer=null;track.classList.remove('dragging');if(p>=.84){paint(1);label.textContent='Готово'}else{paint(0);label.textContent='Проведите для входа'}});
-thumb.addEventListener('pointercancel',e=>{if(e.pointerId!==pointer)return;pointer=null;track.classList.remove('dragging');paint(0)});
+thumb.addEventListener('pointerup',e=>{if(e.pointerId!==pointer)return;pointer=null;track.classList.remove('dragging');if(p>=.84){paint(1);label.textContent='Готово';track.classList.add('success')}else if(p>0.003){resetSlider()}else{paint(0)}});
+thumb.addEventListener('pointercancel',e=>{if(e.pointerId!==pointer)return;pointer=null;if(p>0.003)resetSlider();else track.classList.remove('dragging')});
 track.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight'||e.key==='ArrowUp'){e.preventDefault();paint(p+.1)}
  else if(e.key==='ArrowLeft'||e.key==='ArrowDown'){e.preventDefault();paint(p-.1)}
- else if(e.key==='Home'||e.key==='Escape'){e.preventDefault();paint(0);label.textContent='Проведите для входа'}
+ else if(e.key==='Home'||e.key==='Escape'){e.preventDefault();resetSlider()}
  else if(e.key==='End'||e.key==='Enter'||e.key===' '){e.preventDefault();paint(1);label.textContent='Готово'}
 });
-document.getElementById('reset').addEventListener('click',()=>{pointer=null;track.classList.remove('dragging');paint(0);label.textContent='Проведите для входа'});
+document.getElementById('reset').addEventListener('click',()=>{pointer=null;resetSlider()});
 addEventListener('resize',()=>paint(p));paint(0);
 </script>
 </body>
