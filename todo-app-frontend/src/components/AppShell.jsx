@@ -81,9 +81,9 @@ function AppShell() {
       return;
     }
 
-    const reducedMotion = window.matchMedia?.(
+    const reducedMotion = Boolean(window.matchMedia?.(
       '(prefers-reduced-motion: reduce)'
-    ).matches;
+    ).matches);
 
     if (reducedMotion) {
       switchWorkspace(workspaceId);
