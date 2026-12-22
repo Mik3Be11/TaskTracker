@@ -25,7 +25,7 @@ describe('TaskTracker interface primitives', () => {
     render(<LoginPage error={null} onRetry={vi.fn()} invitationPending={false} />);
 
     const telegramLoginLink = screen.getByRole('link', {
-      name: /войти через telegram/i,
+      name: /проведите для входа/i,
     });
 
     expect(telegramLoginLink).toHaveAttribute(
@@ -44,7 +44,7 @@ describe('TaskTracker interface primitives', () => {
     const { container } = render(
       <LoginPage error={null} onRetry={vi.fn()} invitationPending={false} />,
     );
-    const link = screen.getByRole('link', { name: /войти через telegram/i });
+    const link = screen.getByRole('link', { name: /проведите для входа/i });
 
     fireEvent.keyDown(link, { key: 'End' });
 
