@@ -1,0 +1,45 @@
+/* TaskTracker design system: system typography, quiet surfaces and selective Liquid Glass. */
+:root {
+  color-scheme: light;
+  --canvas: #f3f5f7;
+  --surface: #ffffff;
+  --surface-soft: #f8fafb;
+  --surface-muted: #edf1f5;
+  --surface-glass: rgba(249, 251, 253, 0.78);
+  --surface-glass-strong: rgba(255, 255, 255, 0.92);
+  --ink: #172431;
+  --ink-soft: #3c4b59;
+  --muted: #5f6e7c;
+  --muted-strong: #4a5967;
+  --line: #e2e8ed;
+  --line-strong: #d2dbe3;
+  --brand: #263b51;
+  --brand-light: #34516e;
+  --brand-dark: #192b3b;
+  --accent: #4b78d1;
+  --accent-soft: #eaf0fc;
+  --danger: #bb4f55;
+  --danger-soft: #fbefef;
+  --success: #28775e;
+  --success-soft: #eaf5f0;
+  --warning: #9a6a22;
+  --warning-soft: #fbf3e5;
+  --shadow-sm: 0 1px 3px rgba(20, 36, 52, 0.06), 0 4px 14px rgba(20, 36, 52, 0.035);
+  --shadow-md: 0 14px 36px rgba(20, 36, 52, 0.12);
+  --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", sans-serif;
+  --font-display: var(--font-sans);
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --radius-control: 11px;
+  --radius-surface: 15px;
+  --radius-overlay: 19px;
+  --glass-blur: 24px;
+  --focus-ring: 0 0 0 3px rgba(75, 120, 209, 0.22);
+}
+
+html { background: var(--canvas); scroll-padding-top: 96px; }
+body {
+  background: var(--canvas); color: var(--ink); font-family: var(--font-sans);
+  font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+button, input, select, text¶»§q«^

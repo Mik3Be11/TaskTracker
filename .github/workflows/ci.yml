@@ -47,110 +47,16 @@ jobs:
           cache: pip
           cache-dependency-path: todo-app-backend/requirements-dev.txt
 
-      - name: Install dependencies
-        run: python -m pip install -r requirements-dev.txt
+      - name: Install dependencies and security tools
+        run: python -m pip install -r requirements-dev.txt bandit pip-audit
+
+      - name: Audit Python dependencies
+        run: pip-audit -r requirements-dev.txt
+
+      - name: Scan Python source
+        run: bandit -q -r app
 
       - name: Compile Python modules
         run: python -m compileall -q app migrations
 
-      - name: Apply schema before workspace backfill
-        run: python -m alembic upgrade 8865baff7ef8
-
-      - name: Seed records from the legacy schema
-        run: |
-          python - <<'PY'
-          from sqlalchemy import create_engine, text
-          import os
-
-          engine = create_engine(os.environ["DATABASE_URL"])
-          with engine.begin() as connection:
-              connection.execute(
-                  text(
-                      "INSERT INTO users (id, telegram_sub, display_name) "
-                      "VALUES (:id, :sub, :name)"
-                  ),
-                  {
-                      "id": "ci-legacy-user",
-                      "sub": "ci-legacy-owner",
-                      "name": "CI Legacy Owner",
-                  },
-              )
-              connection.execute(
-                  text(
-                      "INSERT INTO tasks (id, title, completed) "
-                      "VALUES (:id, :title, false)"
-                  ),
-                  {"id": "ci-legacy-task", "title": "Legacy task"},
-              )
-              connection.execute(
-                  text(
-                      "INSERT INTO categories (id, name) "
-                      "VALUES (:id, :name)"
-                  ),
-                  {"id": "ci-legacy-category", "name": "Legacy category"},
-              )
-          PY
-
-      - name: Apply final migration and verify legacy data
-        env:
-          LEGACY_DATA_OWNER_TELEGRAM_SUB: ci-legacy-owner
-        run: |
-          python -m alembic upgrade head
-          python - <<'PY'
-          from sqlalchemy import create_engine, text
-          import os
-
-          engine = create_engine(os.environ["DATABASE_URL"])
-          with engine.connect() as connection:
-              task = connection.execute(
-                  text(
-                      "SELECT workspace_id, created_by_id FROM tasks "
-                      "WHERE id = 'ci-legacy-task'"
-                  )
-              ).one()
-              category_workspace_id = connection.execute(
-                  text(
-                      "SELECT workspace_id FROM categories "
-                      "WHERE id = 'ci-legacy-category'"
-                  )
-              ).scalar_one()
-              owner_role = connection.execute(
-                  text(
-                      "SELECT role FROM workspace_members "
-                      "WHERE user_id = 'ci-legacy-user' "
-                      "AND workspace_id = :workspace_id"
-                  ),
-                  {"workspace_id": task.workspace_id},
-              ).scalar_one()
-
-          assert task.workspace_id == category_workspace_id
-          assert task.created_by_id == "ci-legacy-user"
-          assert owner_role == "owner"
-          print("Legacy workspace backfill passed.")
-          PY
-
-      - name: Run service tests
-        run: python -m pytest -q
-
-  frontend:
-    name: Frontend build
-    runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: todo-app-frontend
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Set up Node.js
-        uses: actions/setup-node@v7
-        with:
-          node-version: "26"
-          cache: npm
-          cache-dependency-path: todo-app-frontend/package-lock.json
-
-      - name: Install dependencies
-        run: npm ci
-
-      - name: Build React application
-        run: npm run build
+      - name: Apply schema before ¶»§q«^

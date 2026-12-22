@@ -66,39 +66,4 @@ function AcceptInvitationPage({ token, onAccepted }) {
           <h1>Вас пригласили<br />в команду</h1>
 
           <p>
-            После принятия приглашения рабочее пространство
-            появится в списке ваших пространств.
-          </p>
-
-          {!token ? (
-            <div className="error-message" role="alert">
-              Ссылка приглашения не содержит токен.
-            </div>
-          ) : (
-            <button
-              className="invitation-accept-button"
-              type="button"
-              disabled={loading}
-              onClick={handleAccept}
-            >
-              {loading ? 'Принимаем приглашение...' : 'Принять приглашение'}
-            </button>
-          )}
-
-          {error && (
-            <div className="error-message" role="alert">
-              {error}
-            </div>
-          )}
-        </div>
-
-        <p className="invitation-footer">
-          TaskTracker · Совместная работа над задачами
-        </p>
-      </section>
-    </main>
-  );
-}
-
-
-export default AcceptInvitationPage;
+            После ж��q�^

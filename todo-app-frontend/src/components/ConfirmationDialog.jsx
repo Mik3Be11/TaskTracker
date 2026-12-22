@@ -6,7 +6,7 @@ import './ConfirmationDialog.css';
 
 function ConfirmationDialog({
   open,
-  eyebrow = 'ПОДТВЕРЖДЕНИЕ',
+  eyebrow = 'Подтверждение',
   title,
   description,
   confirmLabel = 'Подтвердить',
@@ -70,48 +70,4 @@ function ConfirmationDialog({
         if (event.target === event.currentTarget && !pending) {
           onClose();
         }
-      }}
-    >
-      <section
-        className="confirm-dialog"
-        role="alertdialog"
-        aria-modal="true"
-        aria-labelledby="confirm-dialog-title"
-        aria-describedby="confirm-dialog-description"
-      >
-        <div className={danger ? 'confirm-dialog-mark danger' : 'confirm-dialog-mark'}>
-          <Icon name={danger ? 'alert' : 'check'} size={19} />
-        </div>
-
-        <p className="confirm-dialog-eyebrow">{eyebrow}</p>
-        <h2 id="confirm-dialog-title">{title}</h2>
-        <p id="confirm-dialog-description" className="confirm-dialog-description">
-          {description}
-        </p>
-
-        <div className="confirm-dialog-actions">
-          <button
-            ref={cancelRef}
-            className="confirm-cancel-button"
-            type="button"
-            disabled={pending}
-            onClick={onClose}
-          >
-            {cancelLabel}
-          </button>
-
-          <button
-            className={danger ? 'confirm-submit-button danger' : 'confirm-submit-button'}
-            type="button"
-            disabled={pending}
-            onClick={handleConfirm}
-          >
-            {pending ? 'Выполняем…' : confirmLabel}
-          </button>
-        </div>
-      </section>
-    </div>
-  );
-}
-
-export default ConfirmationDialog;
+      ���q�^

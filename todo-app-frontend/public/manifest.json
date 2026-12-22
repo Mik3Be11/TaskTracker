@@ -1,8 +1,8 @@
 {
-  "short_name": "Todo App",
-  "name": "Todo App Frontend",
+  "short_name": "TaskTracker",
+  "name": "TaskTracker",
   "start_url": ".",
   "display": "standalone",
-  "theme_color": "#000000",
-  "background_color": "#ffffff"
+  "theme_color": "#263b51",
+  "background_color": "#f3f5f7"
 }

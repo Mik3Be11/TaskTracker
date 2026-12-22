@@ -7,7 +7,7 @@ const defaultApiUrl =
     : '/api';
 
 export const API_BASE_URL = (
-  process.env.REACT_APP_API_URL || defaultApiUrl
+  import.meta.env.VITE_API_URL || defaultApiUrl
 ).replace(/\/+$/, '');
 
 export const api = axios.create({
@@ -15,6 +15,7 @@ export const api = axios.create({
   withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
+    'X-Requested-With': 'XMLHttpRequest',
   },
 });
 

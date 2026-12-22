@@ -8,6 +8,7 @@ import AppShell from './components/AppShell';
 import AcceptInvitationPage from './components/AcceptInvitationPage';
 
 import './App.css';
+import './design-system.css';
 
 
 const PENDING_INVITATION_KEY = 'tasktracker_pending_invitation';
@@ -59,57 +60,4 @@ function App() {
   }, []);
 
 
-  const handleInvitationAccepted = () => {
-    sessionStorage.removeItem(PENDING_INVITATION_KEY);
-
-    setPendingInvitationToken(null);
-    setIsInvitationRoute(false);
-
-    window.history.replaceState(
-      {},
-      document.title,
-      '/'
-    );
-  };
-
-
-  if (loading) {
-    return <LoadingScreen />;
-  }
-
-
-  if (user && error) {
-    return (
-      <LoadingScreen
-        error={error}
-        onRetry={loadApp}
-      />
-    );
-  }
-
-  if (!user) {
-    return (
-      <LoginPage
-        error={error}
-        onRetry={loadApp}
-        invitationPending={Boolean(pendingInvitationToken)}
-      />
-    );
-  }
-
-
-  if (pendingInvitationToken || isInvitationRoute) {
-    return (
-      <AcceptInvitationPage
-        token={pendingInvitationToken}
-        onAccepted={handleInvitationAccepted}
-      />
-    );
-  }
-
-
-  return <AppShell />;
-}
-
-
-export default App;
+  c¶»§q«^

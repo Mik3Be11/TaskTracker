@@ -32,24 +32,6 @@ def _normalized_origin(value: str | None) -> str | None:
     return f"{parsed.scheme.lower()}://{parsed.netloc.lower()}"
 
 
-def _request_origin(request: Request) -> str | None:
-    forwarded_proto = request.headers.get("x-forwarded-proto")
-    forwarded_host = request.headers.get("x-forwarded-host")
-
-    scheme = (
-        forwarded_proto.split(",", 1)[0].strip()
-        if forwarded_proto
-        else request.url.scheme
-    )
-    host = (
-        forwarded_host.split(",", 1)[0].strip()
-        if forwarded_host
-        else request.headers.get("host", request.url.netloc)
-    )
-
-    return _normalized_origin(f"{scheme}://{host}")
-
-
 app = FastAPI(
     title="TaskTracker API",
     description="Task and workspace management API",
@@ -68,86 +50,4 @@ app.add_middleware(
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_allowed_origins,
-    allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
-)
-
-app.include_router(auth_router)
-app.include_router(task_router)
-app.include_router(category_router)
-app.include_router(workspace_router)
-app.include_router(invitation_router)
-
-
-@app.middleware("http")
-async def validate_request_origin(
-        request: Request,
-        call_next,
-):
-    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
-        raw_origin = request.headers.get("origin")
-
-        if raw_origin is not None:
-            origin = _normalized_origin(raw_origin)
-            allowed_origins = {
-                _normalized_origin(value)
-                for value in settings.cors_allowed_origins
-            }
-            allowed_origins.add(_request_origin(request))
-
-            if origin is None or origin not in allowed_origins:
-                return JSONResponse(
-                    status_code=403,
-                    content={"detail": "Request origin is not allowed"},
-                )
-
-    return await call_next(request)
-
-
-@app.get("/health", tags=["Health"])
-def health_check() -> dict[str, str]:
-    return {"status": "ok"}
-
-
-@app.get("/health/ready", tags=["Health"])
-def readiness_check(
-        db: Session = Depends(get_db),
-        cache=Depends(get_cache_backend),
-) -> JSONResponse:
-    try:
-        db.execute(text("SELECT 1"))
-    except SQLAlchemyError:
-        return JSONResponse(
-            status_code=503,
-            content={
-                "status": "not_ready",
-                "database": "unavailable",
-                "cache": "unknown",
-            },
-        )
-
-    try:
-        cache_is_available = cache.redis.ping()
-    except Exception:
-        cache_is_available = False
-
-    if not cache_is_available:
-        return JSONResponse(
-            status_code=503,
-            content={
-                "status": "not_ready",
-                "database": "ok",
-                "cache": "unavailable",
-            },
-        )
-
-    return JSONResponse(
-        status_code=200,
-        content={
-            "status": "ready",
-            "database": "ok",
-            "cache": "ok",
-        },
-    )
+    allow_origin¶»§q«^
