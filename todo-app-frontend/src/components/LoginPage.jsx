@@ -532,7 +532,7 @@ function LoginPage({
           dotItems[0],
           [
             { transform: 'scale(1.72)', opacity: 1, filter: 'brightness(1.16)' },
-            { transform: 'translateX(0) scale(.04)', opacity: 0, filter: 'brightness(.9)' },
+            { transform: 'translateX(17px) scale(.04)', opacity: 0, filter: 'brightness(.9)' },
           ],
           { duration: 620, easing: 'cubic-bezier(.22,.72,.18,1)', fill: 'forwards' },
         ),
@@ -548,7 +548,7 @@ function LoginPage({
           dotItems[2],
           [
             { transform: 'translateX(-17px) scale(.78)', opacity: .48, filter: 'brightness(.9)' },
-            { transform: 'translateX(0) scale(.04)', opacity: 0, filter: 'brightness(.9)' },
+            { transform: 'translateX(-17px) scale(.04)', opacity: 0, filter: 'brightness(.9)' },
           ],
           { duration: 620, easing: 'cubic-bezier(.22,.72,.18,1)', fill: 'forwards' },
         ),
