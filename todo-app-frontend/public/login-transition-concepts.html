@@ -155,6 +155,7 @@ async function revealLogin(){
   await reveal.finished;track.style.clipPath='inset(0 0 0 0 round 999px)';reveal.cancel();
   track.classList.add('entered');
   await new Promise(resolve=>window.setTimeout(resolve,190));
+  orb.getAnimations().forEach(animation=>animation.cancel());
   orb.style.opacity='0';status.textContent='Вход готов.';
 }
 function showError(){stopDotLoop();dots.hidden=true;orb.style.opacity='0';errorState.hidden=false;status.textContent='Не удалось подключиться к сервису.'}
