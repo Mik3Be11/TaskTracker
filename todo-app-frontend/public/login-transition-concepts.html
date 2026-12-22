@@ -21,12 +21,17 @@
 .track.clearing:before{transition:opacity 150ms linear}
 .track:focus-visible{outline:2px solid rgba(112,190,242,.9);outline-offset:5px}
 .label{position:absolute;z-index:1;inset:0 68px 0 78px;display:grid;place-items:center;color:#c4cfdb;font-size:15px;font-weight:520;letter-spacing:-.015em;white-space:nowrap;opacity:calc(1 - var(--p)*1.25);transform:translateX(calc(var(--p)*8px));transition:opacity 110ms linear,transform 110ms linear;pointer-events:none}
-.thumb{position:absolute;z-index:2;top:5px;left:5px;display:grid;width:58px;height:58px;place-items:center;border:0;border-radius:50%;background:transparent;box-shadow:0 4px 13px rgba(0,0,0,.22);transform:translate3d(var(--x),0,0);transition:transform 300ms var(--ease);cursor:grab;touch-action:none;will-change:transform}
+.thumb{position:absolute;z-index:2;top:5px;left:5px;display:grid;width:58px;height:58px;place-items:center;border:1px solid transparent;border-radius:50%;background:transparent;box-shadow:0 4px 13px rgba(0,0,0,.22);transform:translate3d(var(--x),0,0);transition:transform 300ms var(--ease),background 200ms ease,border-color 200ms ease,box-shadow 200ms ease;cursor:grab;touch-action:none;will-change:transform}
 .track.dragging .thumb{transition:none;cursor:grabbing}
 .track.success{border-color:rgba(56,185,133,.48);box-shadow:0 18px 54px rgba(0,0,0,.32),0 0 28px rgba(56,185,133,.08)}
 .track.success:before{background:linear-gradient(90deg,rgba(56,185,133,.32),rgba(56,185,133,.17))}
 .track.success .label{opacity:1;transform:none;color:#c3f4df}
-.thumb img{display:block;width:100%;height:100%;opacity:0;transition:opacity 170ms linear;pointer-events:none}
+.thumb img{display:block;width:100%;height:100%;opacity:0;transition:opacity 170ms linear,transform 220ms cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.track.entered .thumb img{opacity:1}
+.thumb-check{position:absolute;width:27px;height:27px;color:#fff;opacity:0;transform:scale(.35) rotate(-35deg);transition:opacity 200ms ease,transform 320ms cubic-bezier(.2,.8,.2,1);pointer-events:none}
+.track.success .thumb{background:linear-gradient(145deg,#42c894,#239d70);border-color:rgba(255,255,255,.19);box-shadow:0 5px 20px rgba(35,157,112,.25),inset 0 1px 0 rgba(255,255,255,.24)}
+.track.success .thumb img{opacity:0;transform:scale(.45) rotate(38deg)}
+.track.success .thumb-check{opacity:1;transform:scale(1) rotate(0)}
 .orb{position:absolute;z-index:5;left:50%;top:50%;display:grid;width:58px;height:58px;place-items:center;border-radius:50%;background:linear-gradient(180deg,#2aabee,#229ed9);box-shadow:0 5px 18px rgba(0,0,0,.25);opacity:0;transform:translate(-50%,-50%) scale(.1);pointer-events:none;will-change:left,top,transform,opacity}
 .orb img{display:block;width:100%;height:100%;opacity:0;pointer-events:none}.orb.logo img{opacity:1;transition:opacity 170ms linear}.orb.leave{opacity:0;transition:opacity 150ms linear}
 .error{position:absolute;left:50%;top:50%;display:grid;justify-items:center;gap:13px;width:min(360px,calc(100vw - 40px));transform:translate(-50%,-50%);color:#d7e0ea;text-align:center}
@@ -43,7 +48,7 @@
   <section class="login" id="login" aria-hidden="true">
     <div class="track" id="track" role="slider" tabindex="-1" aria-label="Проведите вправо для входа через Telegram" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" aria-valuetext="Готов к входу">
       <span class="label" id="label">Проведите для входа</span>
-      <span class="thumb" id="thumb" aria-hidden="true"><img src="/telegram-logo-reference.svg" alt=""></span>
+      <span class="thumb" id="thumb" aria-hidden="true"><img src="/telegram-logo-reference.svg" alt=""><svg class="thumb-check" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="m5 12 4.5 4.5L19 7" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
     </div>
   </section>
   <div class="orb" id="orb" aria-hidden="true"><img src="/telegram-logo-reference.svg" alt=""></div>
@@ -74,11 +79,11 @@ function startDotLoop(){
   stopDotLoop();dots.classList.remove('settling');
   if(reduced.matches)return;
   dotLoopAnimations=dotItems.map((dot,index)=>dot.animate([
-    {offset:0,transform:'scale(.78)',opacity:.48,filter:'brightness(.9)',easing:'cubic-bezier(.2,.8,.2,1)'},
-    {offset:.14,transform:'scale(1.72)',opacity:1,filter:'brightness(1.2)',easing:'cubic-bezier(.2,.8,.2,1)'},
-    {offset:.32,transform:'scale(.92)',opacity:.68,filter:'brightness(1)',easing:'cubic-bezier(.2,.8,.2,1)'},
+    {offset:0,transform:'scale(.78)',opacity:.48,filter:'brightness(.9)',easing:'cubic-bezier(.42,0,.58,1)'},
+    {offset:1/3,transform:'scale(1.72)',opacity:1,filter:'brightness(1.16)',easing:'cubic-bezier(.42,0,.58,1)'},
+    {offset:2/3,transform:'scale(.78)',opacity:.48,filter:'brightness(.9)',easing:'cubic-bezier(.42,0,.58,1)'},
     {offset:1,transform:'scale(.78)',opacity:.48,filter:'brightness(.9)'}
-  ],{duration:840,delay:index*280,iterations:Infinity,easing:'linear'}));
+  ],{duration:1230,delay:index*410,iterations:Infinity,fill:'both',easing:'linear'}));
 }
 function paint(value){
   progress=Math.max(0,Math.min(1,value));
@@ -102,30 +107,30 @@ function resetVisuals(){
   orb.style.left='50%';orb.style.top='50%';orb.style.opacity='0';orb.style.transform='translate(-50%,-50%) scale(.1)';
   orb.querySelector('img').style.removeProperty('opacity');
   login.classList.remove('ready');login.setAttribute('aria-hidden','true');
-  track.tabIndex=-1;track.classList.remove('dragging','success','has-progress','returning','clearing');
+  track.tabIndex=-1;track.classList.remove('dragging','success','entered','has-progress','returning','clearing');
   track.style.clipPath='inset(0 100% 0 0 round 999px)';thumbLogo.style.removeProperty('opacity');
   errorState.hidden=true;progress=0;paint(0);startDotLoop();
 }
-async function playDotPulse(dot){
-  const animation=dot.animate([
-    {transform:'scale(.9)',opacity:.58,filter:'brightness(.95)'},
-    {transform:'scale(1.72)',opacity:1,filter:'brightness(1.25)',offset:.42},
-    {transform:'scale(1.08)',opacity:.88,filter:'brightness(1.08)',offset:.72},
-    {transform:'scale(.9)',opacity:.58,filter:'brightness(.95)'}
-  ],{duration:210,easing:'cubic-bezier(.16,.84,.24,1)',fill:'forwards'});
-  await animation.finished;
+async function playDotWave(){
+  stopDotLoop();
+  const frames=[
+    {offset:0,transform:'scale(.78)',opacity:.48,filter:'brightness(.9)',easing:'cubic-bezier(.42,0,.58,1)'},
+    {offset:1/3,transform:'scale(1.72)',opacity:1,filter:'brightness(1.16)',easing:'cubic-bezier(.42,0,.58,1)'},
+    {offset:2/3,transform:'scale(.78)',opacity:.48,filter:'brightness(.9)',easing:'cubic-bezier(.42,0,.58,1)'},
+    {offset:1,transform:'scale(.78)',opacity:.48,filter:'brightness(.9)'}
+  ];
+  const animations=dotItems.map((dot,index)=>dot.animate(frames,{duration:1230,delay:index*410,iterations:1,fill:'both',easing:'linear'}));
+  await animations[2].finished;
 }
 async function revealLogin(){
   if(booted)return;booted=true;status.textContent='Сервис готов. Открываем вход.';
   stopDotLoop();
   if(reduced.matches){
     dots.hidden=true;login.classList.add('ready');login.setAttribute('aria-hidden','false');track.tabIndex=0;
-    track.style.clipPath='inset(0 0 0 0 round 999px)';thumbLogo.style.opacity='1';return;
+    track.style.clipPath='inset(0 0 0 0 round 999px)';track.classList.add('entered');return;
   }
   dots.classList.add('settling');
-  await playDotPulse(dotItems[0]);
-  await playDotPulse(dotItems[1]);
-  await playDotPulse(dotItems[2]);
+  await playDotWave();
   await Promise.all([
     dotItems[0].animate([{transform:'translateX(17px) scale(1)',opacity:1},{transform:'translateX(0) scale(.04)',opacity:0}],{duration:230,easing:'cubic-bezier(.25,.8,.25,1)',fill:'forwards'}).finished,
     dotItems[1].animate([{transform:'scale(1)',opacity:1},{transform:'scale(.04)',opacity:0}],{duration:190,easing:'ease-in',fill:'forwards'}).finished,
@@ -148,11 +153,9 @@ async function revealLogin(){
   login.classList.add('ready');login.setAttribute('aria-hidden','false');track.tabIndex=0;
   const reveal=track.animate([{clipPath:'inset(0 100% 0 0 round 999px)'},{clipPath:'inset(0 0 0 0 round 999px)'}],{duration:390,easing:'cubic-bezier(.18,.76,.22,1)',fill:'forwards'});
   await reveal.finished;track.style.clipPath='inset(0 0 0 0 round 999px)';reveal.cancel();
-  await Promise.all([
-    thumbLogo.animate([{opacity:0},{opacity:1}],{duration:170,easing:'linear',fill:'forwards'}).finished,
-    orb.animate([{opacity:1},{opacity:0}],{duration:170,easing:'linear',fill:'forwards'}).finished
-  ]);
-  orb.style.opacity='0';thumbLogo.style.opacity='1';status.textContent='Вход готов.';
+  track.classList.add('entered');
+  await new Promise(resolve=>window.setTimeout(resolve,190));
+  orb.style.opacity='0';status.textContent='Вход готов.';
 }
 function showError(){stopDotLoop();dots.hidden=true;orb.style.opacity='0';errorState.hidden=false;status.textContent='Не удалось подключиться к сервису.'}
 async function bootstrap(){
