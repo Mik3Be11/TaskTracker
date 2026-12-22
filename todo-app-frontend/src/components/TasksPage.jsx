@@ -930,7 +930,6 @@ function TasksPage() {
             ))}
           </div>
         )}
-      </section>
 
         {!loading && hasMore && (
           <div className="load-more-wrapper">
