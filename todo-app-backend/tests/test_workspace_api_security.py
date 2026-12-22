@@ -13,7 +13,7 @@ os.environ.setdefault("CORS_ALLOWED_ORIGINS", "http://localhost:3000")
 
 import pytest
 from fastapi.testclient import TestClient
-from sqlalchemy import create_engine
+from sqlalchemy import create_engine, text
 from sqlalchemy.orm import Session
 from sqlalchemy.pool import StaticPool
 
@@ -51,6 +51,11 @@ def workspace_api():
         poolclass=StaticPool,
     )
     Base.metadata.create_all(engine)
+    # PostgreSQL applies this partial unique index only to owner rows.
+    # SQLAlchemy's PostgreSQL-only predicate is ignored by SQLite, so remove
+    # the over-restrictive SQLite index for multi-member authorization tests.
+    with engine.begin() as connection:
+        connection.execute(text("DROP INDEX IF EXISTS uq_workspace_single_owner"))
     db = Session(engine, expire_on_commit=False)
 
     owner = UserORM(
