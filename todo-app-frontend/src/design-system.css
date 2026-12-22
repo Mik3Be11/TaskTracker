@@ -279,6 +279,7 @@ textarea:focus-visible, [tabindex="-1"]:focus-visible {
   width: 100%;
   min-height: 48px;
   display: inline-flex;
+  text-decoration: none;
   align-items: center;
   justify-content: center;
   gap: 10px;
