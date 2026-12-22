@@ -16,19 +16,6 @@ const navigationItems = [
   { id: 'settings', label: 'Настройки', icon: 'settings' },
 ];
 
-const sectionTitles = {
-  tasks: 'Задачи',
-  categories: 'Категории',
-  team: 'Команда',
-  settings: 'Настройки',
-};
-
-const roleLabels = {
-  owner: 'Владелец',
-  manager: 'Менеджер',
-  member: 'Участник',
-};
-
 
 function Avatar({ user, size = 'medium' }) {
   const initial = (user?.display_name?.trim()?.[0] || 'U').toUpperCase();
@@ -125,21 +112,6 @@ function AppShell() {
 
         <div className="sidebar-spacer" />
 
-        <div className="sidebar-account">
-          <Avatar user={user} />
-          <div className="sidebar-account-info">
-            <strong>{user?.display_name}</strong>
-            <span>{roleLabels[currentWorkspace?.role] || 'Участник'}</span>
-          </div>
-          <button
-            type="button"
-            className="sidebar-account-action"
-            aria-label="Открыть настройки профиля"
-            onClick={openSettings}
-          >
-            <Icon name="settings" size={17} />
-          </button>
-        </div>
       </aside>
 
       <main className="main-area" id="main-content" tabIndex="-1">
@@ -147,9 +119,6 @@ function AppShell() {
           <div className="topbar-actions">
             <label className="workspace-select-label">
               <span className="sr-only">Выбрать рабочее пространство</span>
-              <span className="workspace-select-kind">
-                {currentWorkspace?.kind === 'personal' ? 'Личное' : 'Команда'}
-              </span>
               <select
                 value={currentWorkspaceId || ''}
                 onChange={(event) => switchWorkspace(event.target.value)}
@@ -169,12 +138,12 @@ function AppShell() {
               <button
                 className="profile-trigger"
                 type="button"
+                aria-label="Открыть меню профиля"
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
                 onClick={() => setProfileMenuOpen((open) => !open)}
               >
                 <Avatar user={user} />
-                <span className="profile-trigger-name">{user?.display_name}</span>
                 <Icon name="chevronDown" size={15} />
               </button>
 
