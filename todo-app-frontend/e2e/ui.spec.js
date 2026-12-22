@@ -30,6 +30,52 @@ async function openLoginPage(page) {
   ).toBeVisible();
 }
 
+test('shows the three animated dots while backend readiness is pending', async ({ page }) => {
+  let releaseReadiness;
+  const readinessGate = new Promise((resolve) => {
+    releaseReadiness = resolve;
+  });
+
+  await page.route('**/api/health/ready', async (route) => {
+    await readinessGate;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'ready',
+        database: 'ok',
+        cache: 'ok',
+      }),
+    });
+  });
+
+  await page.route('**/api/auth/me', async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ detail: 'Authentication required' }),
+    });
+  });
+
+  await page.goto('/');
+  await page.waitForRequest((request) => request.url().endsWith('/api/health/ready'));
+
+  const dots = page.locator('.login-startup-dots');
+  await expect(dots).toBeVisible();
+  await expect(dots.locator('span')).toHaveCount(3);
+  await expect(page.locator('.telegram-login-content')).toHaveAttribute(
+    'aria-hidden',
+    'true',
+  );
+
+  const animationCounts = await dots.locator('span').evaluateAll((items) => (
+    items.map((item) => item.getAnimations().length)
+  ));
+  expect(animationCounts).toEqual([1, 1, 1]);
+
+  releaseReadiness();
+});
+
 test('login screen exposes an accessible Telegram swipe control', async ({ page }) => {
   await openLoginPage(page);
 
