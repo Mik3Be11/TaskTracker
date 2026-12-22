@@ -19,6 +19,19 @@ services:
       DATABASE_URL: ${DATABASE_URL}
       CORS_ALLOWED_ORIGINS: ${CORS_ALLOWED_ORIGINS}
       REDIS_URL: ${REDIS_URL}
+      TELEGRAM_CLIENT_ID: ${TELEGRAM_CLIENT_ID}
+      TELEGRAM_CLIENT_SECRET: ${TELEGRAM_CLIENT_SECRET}
+      TELEGRAM_REDIRECT_URI: ${TELEGRAM_REDIRECT_URI}
+      FRONTEND_URL: ${FRONTEND_URL}
+      OIDC_SESSION_SECRET: ${OIDC_SESSION_SECRET}
+      SESSION_COOKIE_SECURE: ${SESSION_COOKIE_SECURE:-false}
+      CACHE_TTL_SECONDS: ${CACHE_TTL_SECONDS:-3600}
+      CACHE_TASKS_KEY: ${CACHE_TASKS_KEY:-cache:tasks_list}
+      CACHE_CATEGORIES_KEY: ${CACHE_CATEGORIES_KEY:-cache:categories_list}
+      LEGACY_DATA_OWNER_TELEGRAM_SUB: ${LEGACY_DATA_OWNER_TELEGRAM_SUB:-}
+      UPSTASH_REDIS_REST_URL: ${UPSTASH_REDIS_REST_URL:-}
+      UPSTASH_REDIS_REST_TOKEN: ${UPSTASH_REDIS_REST_TOKEN:-}
+      API_ROOT_PATH: ${API_ROOT_PATH:-}
     depends_on:
       db:
         condition: service_healthy
@@ -46,6 +59,25 @@ services:
       interval: 5s
       timeout: 3s
       retries: 5
+
+  auth-tunnel:
+    build: ./todo-app-backend
+    command: [ "uvicorn", "app.auth_tunnel:app", "--host", "0.0.0.0", "--port", "8090" ]
+    environment:
+      DATABASE_URL: ${DATABASE_URL}
+      TELEGRAM_CLIENT_ID: ${TELEGRAM_CLIENT_ID}
+      TELEGRAM_CLIENT_SECRET: ${TELEGRAM_CLIENT_SECRET}
+      TELEGRAM_REDIRECT_URI: ${AUTH_TUNNEL_REDIRECT_URI:-http://localhost:8090/auth/telegram/callback}
+      FRONTEND_URL: ${FRONTEND_URL}
+      OIDC_SESSION_SECRET: ${OIDC_SESSION_SECRET}
+      SESSION_COOKIE_SECURE: "true"
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - ./todo-app-backend:/app
 
 volumes:
   postgres_data:

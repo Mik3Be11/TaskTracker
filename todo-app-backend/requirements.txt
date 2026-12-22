@@ -1,10 +1,14 @@
+alembic==1.20.1
 annotated-doc==0.0.7
 annotated-types==0.8.0
 anyio==4.16.0
+Authlib==1.9.12
 click==8.5.1
 fastapi==0.167.0
 h11==0.16.0
+httpx2==2.18.1
 idna==3.22
+itsdangerous==2.2.0
 opentelemetry-api==1.46.1
 psycopg[binary]==3.3.10
 pydantic==2.14.4
@@ -13,6 +17,7 @@ redis==8.2.1
 starlette==1.10.0
 typing-inspection==0.4.5
 typing_extensions==4.16.0
+upstash-redis==1.10.0
 uvicorn==0.56.0
 
 SQLAlchemy==2.1.10

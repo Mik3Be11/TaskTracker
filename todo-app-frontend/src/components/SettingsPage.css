@@ -1,0 +1,108 @@
+.settings-page {
+  display: grid;
+  gap: 24px;
+}
+
+.settings-card {
+  padding: 22px 24px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+}
+
+.settings-profile {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  margin: 2px 0 22px;
+}
+
+.settings-avatar {
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border: 1px solid #dce5d7;
+  border-radius: 50%;
+  background: #edf3e3;
+  color: var(--pine);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.settings-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.settings-profile-details {
+  display: grid;
+  gap: 4px;
+}
+
+.settings-profile-details strong {
+  color: var(--ink);
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.settings-profile-details span {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.settings-card .field-group {
+  max-width: 550px;
+}
+
+.settings-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-top: 15px;
+}
+
+.workspace-settings-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 34px;
+  margin: 0 0 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+}
+
+.workspace-settings-info > div {
+  display: grid;
+  gap: 5px;
+}
+
+.workspace-settings-info span {
+  color: var(--muted);
+  font-size: 10px;
+}
+
+.workspace-settings-info strong {
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.settings-readonly {
+  margin: 0;
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+@media (max-width: 600px) {
+  .settings-card {
+    padding: 18px 15px;
+  }
+
+  .workspace-settings-info {
+    gap: 20px;
+  }
+}
