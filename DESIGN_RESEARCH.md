@@ -167,3 +167,61 @@ Mobile:
 ### Следующая проверка
 
 Просмотреть обе страницы на desktop и mobile, проверить реальное движение бегунка, ранний отпуск, success animation, клавиатурную активацию и загрузку Phosphor icons. Только после этого обсуждать перенос стиля и компонента в рабочие React-компоненты.
+
+
+## 7. Интеграция концепции в рабочие React-компоненты
+
+Дата: 22 декабря 2026  
+Последняя проверенная ветка: `design/dark-telegram-swipe`  
+Последний проверенный commit: `3b96f6b089f5176e6728a29f765e6ee3435da0ae`
+
+### Экран входа
+
+Файл: `todo-app-frontend/src/components/LoginPage.jsx`
+
+Концепция перенесена из отдельного HTML в настоящий React-компонент. Слайдер — это ссылка на существующий `/api/auth/telegram/login` с `target="_top"`. Поэтому не меняется способ запуска текущего OAuth/OIDC-потока, в том числе top-level navigation, важный для Telegram WebView.
+
+Поведение:
+- бегунок с Telegram Logo находится слева;
+- Pointer Events перемещают его слева направо;
+- порог завершения — 84% доступной длины;
+- подпись затухает по мере перемещения;
+- незавершённый жест возвращает бегунок в начало;
+- успешный жест меняет Telegram Logo на Check, переводит дорожку в success-состояние, затем показывает «Переходим в Telegram…»;
+- по завершении анимации вызывается та же ссылка на OAuth endpoint;
+- Enter, Space, ArrowLeft/ArrowRight, Home, Escape и End доступны с клавиатуры;
+- используется установленная `@phosphor-icons/react`, новые icon/font-зависимости не добавлялись;
+- учитывается `prefers-reduced-motion`.
+
+### Рабочая оболочка и задачи
+
+Файлы:
+- `todo-app-frontend/src/design-system.css`
+- `todo-app-frontend/src/App.css`
+- `todo-app-frontend/src/components/AppShell.jsx`
+- `todo-app-frontend/src/components/TasksPage.jsx`
+- `todo-app-frontend/src/components/TasksPage.css`
+- `todo-app-frontend/src/components/LoadingScreen.jsx`
+
+Dark palette применена к рабочим поверхностям, навигации, формам, спискам, меню, диалогам и мобильной навигации. Убраны названия/логотип продукта и дублирующие подписи. Главный список освобождён от статистики и постоянных вторичных действий; задачи группируются по сроку, а редактирование и удаление доступны через меню строки. Сохранены API-вызовы, фильтрация, поиск, права ролей, создание и редактирование задач.
+
+### Проверки на Vercel Preview
+
+Деплой: `dpl_A4x1XWSzkzJCoqyysYKKKCRMwgUJ`  
+URL: `https://tasktracker-olap14qrm-konomic.vercel.app`  
+Статус: READY. Vite build: 4636 modules transformed, build completed.
+
+Playwright / Chrome:
+- desktop 1280×800: control 408×70, центрирование без смещения;
+- mobile 390×844: control 342×66, горизонтальной прокрутки нет, центрирование без смещения;
+- частичный pointer drag: бегунок возвращается в исходную точку, progress = 0;
+- полный pointer drag: success-класс, текст «Готово», Check видим, Telegram icon скрыта;
+- затем label меняется на «Переходим в Telegram…»;
+- при переходе браузер запрашивает `/api/auth/telegram/login`;
+- клавиатурные ArrowRight доводят slider до success;
+- JavaScript page errors не обнаружены;
+- на экране входа нет текста с названием продукта.
+
+Ограничение проверки: запрос авторизации был перехвачен в тесте, чтобы не запускать внешний OAuth-сеанс. Поэтому проверен правильный переход к существующему endpoint, но не полный OIDC callback и не поведение на реальном Telegram Android/iOS/Desktop WebView. Перед Production это требуется проверить отдельно.
+
+Production и `main` не менялись. Изменения остаются в draft PR для визуальной проверки.
