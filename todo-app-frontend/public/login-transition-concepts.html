@@ -137,8 +137,10 @@ async function bootstrap(){
 }
 function resetSlider(){
   window.clearTimeout(returnTimer);window.clearTimeout(clearTimer);
+  label.textContent='Проведите для входа';
+  if(progress<=0.003){track.classList.remove('dragging','returning','clearing');paint(0);return;}
   track.classList.remove('dragging','clearing');track.classList.add('returning');
-  label.textContent='Проведите для входа';paint(0);
+  paint(0);
   returnTimer=window.setTimeout(()=>{
     track.classList.remove('returning');track.classList.add('clearing');paint(0);
     clearTimer=window.setTimeout(()=>{track.classList.remove('clearing');paint(0)},180);
@@ -152,7 +154,12 @@ function finishSwipe(){
 }
 thumb.addEventListener('pointerdown',e=>{
   if(pointerId!==null||!e.isPrimary||track.classList.contains('success'))return;
-  e.preventDefault();pointerId=e.pointerId;startX=e.clientX;startProgress=progress;track.classList.add('dragging');thumb.setPointerCapture(e.pointerId);
+  e.preventDefault();
+  window.clearTimeout(returnTimer);window.clearTimeout(clearTimer);
+  const trackRect=track.getBoundingClientRect(),thumbRect=thumb.getBoundingClientRect(),travel=Math.max(1,track.clientWidth-thumb.offsetWidth-INSET*2);
+  const visualProgress=(thumbRect.left-trackRect.left-track.clientLeft-INSET)/travel;
+  track.classList.remove('returning','clearing');track.classList.add('dragging');paint(visualProgress);
+  pointerId=e.pointerId;startX=e.clientX;startProgress=progress;thumb.setPointerCapture(e.pointerId);
 });
 thumb.addEventListener('pointermove',e=>{
   if(e.pointerId!==pointerId)return;
