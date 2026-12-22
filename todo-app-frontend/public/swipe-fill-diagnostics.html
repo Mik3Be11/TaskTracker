@@ -28,7 +28,7 @@
     .track:before{content:"";position:absolute;z-index:-1;top:0;bottom:0;background:linear-gradient(90deg,rgba(34,158,217,.35),rgba(34,158,217,.1))}
     .track.baseline:before{left:0;width:var(--fill);transition:width .1s linear}
     .track.synced:before{left:var(--fill-start);width:var(--fill-length);transform:scaleX(var(--p));transform-origin:left center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-    .track.dragging:before{transition:none}
+    .track.synced.dragging:before{transition:none}
     .track-label{position:absolute;inset:0 68px 0 78px;display:grid;place-items:center;pointer-events:none;color:#c2cad5;font-size:14px;opacity:calc(1 - var(--p)*1.25);white-space:nowrap;transition:opacity .1s}
     .thumb{position:absolute;top:5px;left:5px;width:58px;height:58px;border:0;border-radius:50%;padding:0;background:transparent;transform:translate3d(var(--x),0,0);touch-action:none;cursor:grab;z-index:2;display:grid;place-items:center}
     .thumb:active{cursor:grabbing}
