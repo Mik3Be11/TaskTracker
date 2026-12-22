@@ -1227,25 +1227,3 @@ body { color-scheme: dark; }
   }
 }
 
-
-@media (max-width: 760px) {
-  .login-screen.login-screen-swipe {
-    width: 100%;
-    min-width: 0;
-    max-width: 100%;
-    grid-template-columns: minmax(0, 1fr);
-    justify-items: stretch;
-  }
-
-  .telegram-login-content {
-    width: min(100%, 408px);
-    min-width: 0;
-    max-width: 100%;
-    justify-self: center;
-  }
-
-  .telegram-swipe {
-    min-width: 0;
-    max-width: 100%;
-  }
-}
