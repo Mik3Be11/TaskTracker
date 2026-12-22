@@ -68,10 +68,26 @@ test('shows the three animated dots while backend readiness is pending', async (
     'true',
   );
 
-  const animationCounts = await dots.locator('span').evaluateAll((items) => (
-    items.map((item) => item.getAnimations().length)
+  const waveAnimations = await dots.locator('span').evaluateAll((items) => (
+    items.map((item) => item.getAnimations().map((animation) => {
+      const timing = animation.effect.getTiming();
+      const peaks = animation.effect.getKeyframes()
+        .filter((frame) => frame.transform === 'scale(1.72)')
+        .map((frame) => frame.offset);
+
+      return {
+        duration: timing.duration,
+        iterations: timing.iterations,
+        peaks,
+      };
+    }))
   ));
-  expect(animationCounts).toEqual([1, 1, 1]);
+
+  expect(waveAnimations).toEqual([
+    [{ duration: 3000, iterations: Infinity, peaks: [0, 1] }],
+    [{ duration: 3000, iterations: Infinity, peaks: [0.25, 0.75] }],
+    [{ duration: 3000, iterations: Infinity, peaks: [0.5] }],
+  ]);
 
   releaseReadiness();
 });
