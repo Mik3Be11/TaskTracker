@@ -12,7 +12,7 @@ async function openLoginPage(page) {
 
   await page.goto('/');
   await expect(
-    page.getByRole('link', { name: /войти через telegram/i }),
+    page.getByRole('link', { name: /проведите для входа/i }),
   ).toBeVisible();
 }
 
@@ -20,7 +20,7 @@ test('login screen exposes an accessible Telegram swipe control', async ({ page 
   await openLoginPage(page);
 
   const telegramLoginLink = page.getByRole('link', {
-    name: /войти через telegram/i,
+    name: /проведите для входа/i,
   });
   await expect(telegramLoginLink).toHaveAttribute('href', '/api/auth/telegram/login');
   await expect(telegramLoginLink).toHaveAttribute('target', '_top');
