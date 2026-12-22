@@ -802,3 +802,59 @@ Chromium / Playwright на актуальном Preview:
 - [Swipe diagnostics](https://tasktracker-8u30kdu55-konomic.vercel.app/swipe-fill-diagnostics.html?_vercel_share=YkVwAvDWG4kgL22NY6ncWvSWUhnLP4KJ)
 - [Telegram official SVG](https://tasktracker-8u30kdu55-konomic.vercel.app/telegram-logo-reference.svg?_vercel_share=YkVwAvDWG4kgL22NY6ncWvSWUhnLP4KJ)
 
+
+
+### 10.10. Повторная диагностика после замечаний по точкам и swipe fill
+
+Дата: 22 декабря 2026  
+Preview commit: `084b1970b00767e790961b1cb4944dcb0e1f0b5f`  
+Статус: **исследовательский прототип; рабочие компоненты приложения не изменялись. Этот раздел заменяет прежнюю реализацию dot loop и fill geometry из 10.9.**
+
+#### Почему три точки не увеличивались
+
+В предыдущем варианте пульсация была задана обычным CSS `@keyframes`. В Chromium computed style показывал `animation-name: dot-pulse` и `animation-play-state: running`, но у элементов не создавались активные Animation objects: `getAnimations()` возвращал пустой массив, а значения transform оставались на базовом масштабе 0.78. Поэтому анимация схождения запускалась, а ожидаемые циклические увеличения во время ожидания backend не были видны.
+
+Новый вариант запускает три независимые бесконечные WAAPI-анимации непосредственно на `span`:
+- длительность цикла — 840 ms;
+- задержки — 0, 280 и 560 ms;
+- базовый масштаб — 0.78;
+- пиковый масштаб — 1.72;
+- после пика кружок плавно возвращается к базовому состоянию.
+
+Проверка Chromium в период искусственно задержанного health-check: на каждом кружке присутствует собственный активный Animation object; пики масштаба проходят последовательно по первому, второму и третьему кружкам. При завершении bootstrap бесконечный цикл отменяется, затем выполняется отдельная финальная последовательность: каждый кружок один раз увеличивается по очереди, после чего три точки сходятся в один orb. Дальше сохраняется ранее одобренный пользователем перелёт orb к бегунку, проявление Telegram SVG и раскрытие дорожки.
+
+#### Почему заливка выглядела неестественно
+
+В прежнем варианте менялась ширина градиентного `::before`. Вместе с шириной пересчитывался сам градиент, менялась форма полностью скруглённого правого торца. Даже при точном совпадении контрольной координаты с центром thumb край визуально выглядел как отдельная капсула, а не продолжение движения бегунка.
+
+Новая геометрия использует постоянный сегмент и clip-path:
+- `radius = thumb.offsetWidth / 2`;
+- `travel = track.clientWidth - thumb.offsetWidth - 2 × INSET`;
+- `base = radius + travel`;
+- `visibleLength = radius + progress × travel`;
+- `visiblePercent = 100 × visibleLength / base`;
+- псевдоэлемент имеет неизменную ширину `base`, однородный цвет без градиента и скруглён только слева;
+- правая часть открывается через `clip-path: inset(0 calc(100% - visiblePercent) 0 0 round 999px 0 0 999px)`.
+
+Правая граница сегмента проходит через центр логотипа; находящаяся внутри круга часть перекрывается самим Telegram SVG. При progress 0 видимая длина равна радиусу круга — сегмент находится под thumb, а opacity равна 0, поэтому в idle заливки не видно. Во время drag clip-path меняется без transition, opacity появляется за 90 ms. При возврате thumb и clip-path используют одинаковые 300 ms и easing; заливка затухает после возврата.
+
+Таким образом, при движении не изменяются ни ширина псевдоэлемента, ни его радиус скругления, ни градиент (градиента больше нет). Меняется только область отсечения фиксированной фигуры.
+
+#### Проверки после повторной реализации
+
+- Chromium 1280×800: во время ожидания три отдельных WAAPI-анимации работают независимо; активные увеличения идут последовательно.
+- Финальная фаза загрузки: отдельная последовательность трёх pulse-анимаций завершается до схождения точек.
+- Оригинальный Telegram SVG загружается в thumb в размере 1000×1000.
+- Desktop, progress 50%: вычисленная правая граница fill совпадает с центром thumb, ошибка 0 px.
+- Mobile 390×844, touch через CDP, progress около 40%: ошибка 0 px; после release progress 0 и opacity 0.
+- Mobile layout: track clientWidth 340 px, thumb 54 px, горизонтального overflow нет.
+- Desktop release ниже порога: после возврата progress 0 и opacity 0; success-state не активирован.
+- Reduced Motion: точки не запускают loop, после bootstrap видны logo и полностью раскрытая дорожка, orb-анимаций 0.
+- Ошибок JavaScript в проверенных сценариях нет.
+
+#### Актуальные ссылки
+
+- [Первый запуск и анимация точек](https://tasktracker-jhfygwdsz-konomic.vercel.app/login-transition-concepts.html?_vercel_share=1dt3YI5HFoK6hRFpEBiAW8Mtg1CgQY2g)
+- [Swipe diagnostics](https://tasktracker-jhfygwdsz-konomic.vercel.app/swipe-fill-diagnostics.html?_vercel_share=1dt3YI5HFoK6hRFpEBiAW8Mtg1CgQY2g)
+
+**Ограничение изменений:** обновлены только статические research HTML и документация в исследовательской ветке. `LoginPage.jsx`, `LoadingScreen.jsx`, `AppContext.jsx`, `design-system.css`, `main` и Production не изменялись.
