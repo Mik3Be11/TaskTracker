@@ -67,8 +67,8 @@ async function requestJson(path){
 function paint(value){
   progress=Math.max(0,Math.min(1,value));
   const travel=Math.max(0,track.clientWidth-thumb.offsetWidth-INSET*2);
-  const returning=track.classList.contains('returning');
-  const x=progress*travel,fill=progress>0?thumb.offsetWidth/2+x:(returning?thumb.offsetWidth/2:0);
+  const returning=track.classList.contains('returning'),clearing=track.classList.contains('clearing');
+  const x=progress*travel,fill=progress>0?thumb.offsetWidth/2+x:((returning||clearing)?thumb.offsetWidth/2:0);
   track.style.setProperty('--p',String(progress));
   track.style.setProperty('--x',x+'px');
   track.style.setProperty('--fill-width',fill+'px');
@@ -141,7 +141,7 @@ function resetSlider(){
   label.textContent='Проведите для входа';paint(0);
   returnTimer=window.setTimeout(()=>{
     track.classList.remove('returning');track.classList.add('clearing');paint(0);
-    clearTimer=window.setTimeout(()=>track.classList.remove('clearing'),180);
+    clearTimer=window.setTimeout(()=>{track.classList.remove('clearing');paint(0)},180);
   },320);
 }
 function finishSwipe(){
