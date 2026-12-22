@@ -6,7 +6,7 @@ import './ConfirmationDialog.css';
 
 function ConfirmationDialog({
   open,
-  eyebrow = 'ПОДТВЕРЖДЕНИЕ',
+  eyebrow = 'Подтверждение',
   title,
   description,
   confirmLabel = 'Подтвердить',

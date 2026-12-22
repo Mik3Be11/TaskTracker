@@ -6,3 +6,6 @@ coverage/
 .env
 .env.*
 *.log
+dist
+playwright-report
+test-results

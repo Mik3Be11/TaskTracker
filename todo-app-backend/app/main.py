@@ -70,8 +70,8 @@ app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.cors_allowed_origins,
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allow_headers=["Content-Type", "X-Requested-With", "X-Workspace-ID"],
 )
 
 app.include_router(auth_router)
@@ -86,25 +86,70 @@ async def validate_request_origin(
         request: Request,
         call_next,
 ):
-    if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
+    if request.method not in {"GET", "HEAD", "OPTIONS"}:
+        # Browsers cannot send this non-simple header cross-origin without a
+        # successful CORS preflight. HTML form submissions cannot add it.
+        if request.headers.get("x-requested-with") != "XMLHttpRequest":
+            return JSONResponse(
+                status_code=403,
+                content={"detail": "Missing CSRF request header"},
+            )
+
+        allowed_origins = {
+            normalized
+            for value in settings.cors_allowed_origins
+            if (normalized := _normalized_origin(value)) is not None
+        }
+        current_origin = _request_origin(request)
+        if current_origin is not None:
+            allowed_origins.add(current_origin)
+
         raw_origin = request.headers.get("origin")
+        raw_referer = request.headers.get("referer")
 
         if raw_origin is not None:
-            origin = _normalized_origin(raw_origin)
-            allowed_origins = {
-                _normalized_origin(value)
-                for value in settings.cors_allowed_origins
-            }
-            allowed_origins.add(_request_origin(request))
-
-            if origin is None or origin not in allowed_origins:
+            request_origin = _normalized_origin(raw_origin)
+            if request_origin is None or request_origin not in allowed_origins:
                 return JSONResponse(
                     status_code=403,
                     content={"detail": "Request origin is not allowed"},
                 )
+        elif raw_referer is not None:
+            referer_origin = _normalized_origin(raw_referer)
+            if referer_origin is None or referer_origin not in allowed_origins:
+                return JSONResponse(
+                    status_code=403,
+                    content={"detail": "Request referer is not allowed"},
+                )
 
     return await call_next(request)
 
+
+@app.middleware("http")
+async def add_security_headers(
+        request: Request,
+        call_next,
+):
+    response = await call_next(request)
+    response.headers.setdefault("X-Content-Type-Options", "nosniff")
+    response.headers.setdefault("X-Frame-Options", "DENY")
+    response.headers.setdefault(
+        "Referrer-Policy",
+        "strict-origin-when-cross-origin",
+    )
+    response.headers.setdefault(
+        "Permissions-Policy",
+        "camera=(), microphone=(), geolocation=()",
+    )
+
+    forwarded_proto = request.headers.get("x-forwarded-proto", "")
+    if request.url.scheme == "https" or forwarded_proto.split(",", 1)[0].strip() == "https":
+        response.headers.setdefault(
+            "Strict-Transport-Security",
+            "max-age=31536000",
+        )
+
+    return response
 
 @app.get("/health", tags=["Health"])
 def health_check() -> dict[str, str]:

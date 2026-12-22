@@ -136,7 +136,7 @@ function CategoriesPage() {
 
   const handleDelete = (category) => {
     setConfirmation({
-      eyebrow: 'УДАЛЕНИЕ КАТЕГОРИИ',
+      eyebrow: 'Удаление категории',
       title: 'Удалить категорию?',
       description: `Категория «${category.name}» будет удалена. Связанные задачи сохранятся, но останутся без категории.`,
       confirmLabel: 'Удалить категорию',
@@ -171,7 +171,7 @@ function CategoriesPage() {
     <div className="categories-page">
       <section className="categories-overview">
         <div>
-          <p className="eyebrow">WORKSPACE</p>
+          <p className="eyebrow">Рабочее пространство</p>
           <h1>Категории</h1>
           <p className="page-description">
             Группируйте задачи и поддерживайте порядок в работе.

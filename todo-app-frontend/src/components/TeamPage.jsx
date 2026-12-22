@@ -223,7 +223,7 @@ function TeamPage() {
 
   const handleRevokeInvitation = (invitation) => {
     setConfirmation({
-      eyebrow: 'УПРАВЛЕНИЕ ДОСТУПОМ',
+      eyebrow: 'Управление доступом',
       title: 'Отозвать приглашение?',
       description: 'Ссылка перестанет работать. Если человек ещё не присоединился, ему потребуется новое приглашение.',
       confirmLabel: 'Отозвать ссылку',
@@ -270,7 +270,7 @@ function TeamPage() {
 
   const handleRemoveMember = (member) => {
     setConfirmation({
-      eyebrow: 'СОСТАВ КОМАНДЫ',
+      eyebrow: 'Состав команды',
       title: 'Удалить участника?',
       description: `${member.display_name} потеряет доступ к этому пространству. Его задачи останутся в команде, но будут сняты с назначения.`,
       confirmLabel: 'Удалить участника',
@@ -293,7 +293,7 @@ function TeamPage() {
 
   const handleTransferOwnership = (member) => {
     setConfirmation({
-      eyebrow: 'ПРАВА ВЛАДЕНИЯ',
+      eyebrow: 'Права владельца',
       title: 'Передать владение пространством?',
       description: `${member.display_name} станет владельцем. Ваша роль изменится на менеджера; вы сохраните доступ к задачам и команде.`,
       confirmLabel: 'Передать владение',
@@ -319,7 +319,7 @@ function TeamPage() {
 
   const handleLeaveWorkspace = () => {
     setConfirmation({
-      eyebrow: 'РАБОЧЕЕ ПРОСТРАНСТВО',
+      eyebrow: 'Рабочее пространство',
       title: 'Покинуть команду?',
       description: 'Вы потеряете доступ к задачам и участникам этого пространства. Ваши назначенные задачи останутся в команде без исполнителя.',
       confirmLabel: 'Покинуть пространство',
@@ -343,7 +343,7 @@ function TeamPage() {
     const workspaceName = currentWorkspace?.name || 'это пространство';
 
     setConfirmation({
-      eyebrow: 'НЕОБРАТИМОЕ ДЕЙСТВИЕ',
+      eyebrow: 'Необратимое действие',
       title: 'Удалить рабочее пространство?',
       description: `«${workspaceName}» и все связанные задачи, категории, приглашения и участники будут удалены. Восстановить данные будет невозможно.`,
       confirmLabel: 'Удалить пространство',
@@ -367,7 +367,7 @@ function TeamPage() {
     <div className="team-page">
       <section className="team-overview">
         <div>
-          <p className="eyebrow">WORKSPACE</p>
+          <p className="eyebrow">Рабочее пространство</p>
           <h1>Команда</h1>
           <p className="page-description">
             Управляйте пространствами, участниками и приглашениями.
@@ -397,7 +397,7 @@ function TeamPage() {
       <section className="team-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">YOUR SPACES</p>
+            <p className="eyebrow">Ваши пространства</p>
             <h2>Рабочие пространства</h2>
           </div>
         </div>
@@ -439,7 +439,7 @@ function TeamPage() {
       <section className="team-section">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">CREATE SPACE</p>
+            <p className="eyebrow">Новое пространство</p>
             <h2>Новая команда</h2>
           </div>
         </div>
@@ -482,7 +482,7 @@ function TeamPage() {
           <section className="team-section">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">MEMBERS</p>
+                <p className="eyebrow">Участники</p>
                 <h2>Участники команды</h2>
               </div>
 
@@ -589,7 +589,7 @@ function TeamPage() {
               <section className="team-section">
                 <div className="section-heading">
                   <div>
-                    <p className="eyebrow">INVITATIONS</p>
+                    <p className="eyebrow">Приглашения</p>
                     <h2>Пригласить участника</h2>
                   </div>
                 </div>
@@ -663,7 +663,7 @@ function TeamPage() {
               <section className="team-section">
                 <div className="section-heading">
                   <div>
-                    <p className="eyebrow">PENDING</p>
+                    <p className="eyebrow">Ожидают ответа</p>
                     <h2>Активные приглашения</h2>
                   </div>
                 </div>
@@ -716,7 +716,7 @@ function TeamPage() {
           <section className="team-section workspace-danger-zone">
             <div className="section-heading">
               <div>
-                <p className="eyebrow">WORKSPACE SETTINGS</p>
+                <p className="eyebrow">Рабочее пространство SETTINGS</p>
                 <h2>Управление пространством</h2>
               </div>
             </div>

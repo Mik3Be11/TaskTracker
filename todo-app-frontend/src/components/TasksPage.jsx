@@ -421,7 +421,7 @@ function TasksPage() {
 
   const handleDelete = (task) => {
     setConfirmation({
-      eyebrow: 'УДАЛЕНИЕ ЗАДАЧИ',
+      eyebrow: 'Удаление задачи',
       title: 'Удалить эту задачу?',
       description: `«${task.title}» будет удалена из рабочего пространства. Это действие нельзя отменить.`,
       confirmLabel: 'Удалить задачу',
@@ -496,7 +496,7 @@ function TasksPage() {
     <div className="tasks-page">
       <section className="tasks-overview">
         <div className="task-overview-copy">
-          <p className="eyebrow">ПЛАН И ФОКУС</p>
+          <p className="eyebrow">Обзор задач</p>
           <h1>Задачи</h1>
           <p className="page-description">
             Держите в поле зрения главное и двигайте работу вперёд.
@@ -819,7 +819,7 @@ function TasksPage() {
                     onClick={() => handleToggleCompleted(task)}
                     aria-label={task.completed ? 'Вернуть задачу в работу' : 'Отметить задачу выполненной'}
                   >
-                    {task.completed && <Icon name="check" size={13} strokeWidth={2.5} />}
+                    {task.completed && <Icon name="check" size={13} weight="bold" />}
                   </button>
 
                   <div className="task-card-main">

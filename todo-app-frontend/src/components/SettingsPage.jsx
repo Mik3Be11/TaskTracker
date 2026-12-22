@@ -123,7 +123,7 @@ function SettingsPage() {
   return (
     <div className="settings-page">
       <section className="settings-overview">
-        <p className="eyebrow">PREFERENCES</p>
+        <p className="eyebrow">Настройки</p>
         <h1>Настройки</h1>
         <p className="page-description">
           Управляйте профилем и параметрами рабочего пространства.
@@ -147,7 +147,7 @@ function SettingsPage() {
       <section className="settings-card">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">ACCOUNT</p>
+            <p className="eyebrow">Аккаунт</p>
             <h2>Профиль пользователя</h2>
           </div>
         </div>
@@ -207,7 +207,7 @@ function SettingsPage() {
       <section className="settings-card">
         <div className="section-heading">
           <div>
-            <p className="eyebrow">WORKSPACE</p>
+            <p className="eyebrow">Рабочее пространство</p>
             <h2>Рабочее пространство</h2>
           </div>
         </div>

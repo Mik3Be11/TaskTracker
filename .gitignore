@@ -23,3 +23,5 @@
 
 # Logs
 *.log
+**/playwright-report/
+**/test-results/

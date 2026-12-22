@@ -109,6 +109,7 @@ function AppShell() {
 
   return (
     <div className="app-layout">
+      <a className="skip-link" href="#main-content">Перейти к содержимому</a>
       <aside className="sidebar">
         <a className="sidebar-brand" href="/" aria-label="TaskTracker — главная">
           <span className="brand-mark" aria-hidden="true">
@@ -119,7 +120,7 @@ function AppShell() {
         </a>
 
         <div className="sidebar-workspace-summary">
-          <span className="sidebar-kicker">СЕЙЧАС ВЫ РАБОТАЕТЕ В</span>
+          <span className="sidebar-kicker">Рабочее пространство</span>
           <div className="sidebar-workspace-name">
             <span className="workspace-presence-dot" />
             <span>{currentWorkspace?.name || 'Нет пространства'}</span>
@@ -127,7 +128,7 @@ function AppShell() {
           <span className="sidebar-workspace-kind">{workspaceKindLabel}</span>
         </div>
 
-        <div className="sidebar-kicker sidebar-nav-label">РАБОЧЕЕ ПРОСТРАНСТВО</div>
+        <div className="sidebar-kicker sidebar-nav-label">Навигация</div>
         <nav className="main-navigation" aria-label="Основная навигация">
           {navigationItems.map((item) => (
             <button
@@ -146,12 +147,6 @@ function AppShell() {
 
         <div className="sidebar-spacer" />
 
-        <div className="sidebar-note">
-          <span className="sidebar-note-orbit" aria-hidden="true" />
-          <p>Пригласите коллег, назначьте ответственных и держите общую работу в одном месте.</p>
-          <span>УЧАСТНИКИ · ЗАДАЧИ · СРОКИ</span>
-        </div>
-
         <div className="sidebar-account">
           <Avatar user={user} />
           <div className="sidebar-account-info">
@@ -169,7 +164,7 @@ function AppShell() {
         </div>
       </aside>
 
-      <main className="main-area">
+      <main className="main-area" id="main-content" tabIndex="-1">
         <header className="topbar">
           <div className="topbar-context">
             <span className="topbar-product">Рабочая область</span>
@@ -204,7 +199,6 @@ function AppShell() {
                 type="button"
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
-                aria-label="Меню профиля"
                 onClick={() => setProfileMenuOpen((open) => !open)}
               >
                 <Avatar user={user} />

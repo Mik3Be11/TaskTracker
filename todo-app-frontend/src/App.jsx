@@ -8,6 +8,7 @@ import AppShell from './components/AppShell';
 import AcceptInvitationPage from './components/AcceptInvitationPage';
 
 import './App.css';
+import './design-system.css';
 
 
 const PENDING_INVITATION_KEY = 'tasktracker_pending_invitation';
