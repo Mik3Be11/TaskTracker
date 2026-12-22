@@ -4,6 +4,7 @@ import { render, screen } from '@testing-library/react';
 
 import Icon from './components/Icon';
 import LoginPage from './components/LoginPage';
+import { API_BASE_URL } from './api/client';
 
 describe('TaskTracker interface primitives', () => {
   it('renders the requested Phosphor icon with decorative semantics', () => {
@@ -23,7 +24,14 @@ describe('TaskTracker interface primitives', () => {
   it('presents the Telegram sign-in action and a clear explanation', () => {
     render(<LoginPage error={null} onRetry={vi.fn()} invitationPending={false} />);
     expect(screen.getByRole('heading', { name: 'Войдите в TaskTracker' })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /продолжить через telegram/i })).toBeInTheDocument();
+    const telegramLoginLink = screen.getByRole('link', {
+      name: /продолжить через telegram/i,
+    });
+    expect(telegramLoginLink).toHaveAttribute(
+      'href',
+      `${API_BASE_URL}/auth/telegram/login`,
+    );
+    expect(telegramLoginLink).toHaveAttribute('target', '_top');
     expect(screen.getByText(/личные и командные задачи/i)).toBeInTheDocument();
   });
 });
