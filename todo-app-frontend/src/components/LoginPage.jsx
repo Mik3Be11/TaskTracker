@@ -242,6 +242,7 @@ function LoginPage({ error, onRetry, invitationPending }) {
 
   return (
     <main className="login-screen login-screen-swipe">
+      <h1 className="sr-only">Вход через Telegram</h1>
       <div className="telegram-login-content">
         <a
           ref={(element) => {
@@ -251,7 +252,7 @@ function LoginPage({ error, onRetry, invitationPending }) {
           className={`telegram-swipe${phase !== 'idle' ? ' is-success' : ''}${phase === 'redirecting' ? ' is-redirecting' : ''}`}
           href={`${API_BASE_URL}/auth/telegram/login`}
           target="_top"
-          aria-label="Войти через Telegram. Проведите вправо или нажмите Enter."
+          aria-label={label}
           aria-describedby="telegram-swipe-help"
           onClick={handleClick}
           onKeyDown={handleKeyDown}
@@ -275,7 +276,7 @@ function LoginPage({ error, onRetry, invitationPending }) {
         </a>
 
         <span id="telegram-swipe-help" className="sr-only">
-          Переместите круг слева направо. Также можно нажать Enter или пробел.
+          Переместите круг слева направо, чтобы войти через Telegram. Также можно нажать Enter или пробел.
         </span>
         <span className="sr-only" role="status" aria-live="polite" aria-atomic="true">
           {phase === 'success'
