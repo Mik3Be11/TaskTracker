@@ -97,7 +97,6 @@
     .search:focus-within { color: var(--blue); }
     .task-section { margin-top: 27px; }
     .section-title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 7px; color: #636368; font-size: 12px; font-weight: 620; }
-    .section-count { color: #b0b0b5; font-size: 11px; font-weight: 450; }
     .task-list { border-top: 1px solid var(--line); }
     .task-row {
       position: relative; display: grid; grid-template-columns: 22px minmax(0,1fr) 28px; align-items: center;
@@ -121,12 +120,6 @@
     .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: #929298; font-size: 11px; line-height: 1.25; }
     .meta-dot { color: #c4c4c8; }
     .task-meta .overdue { color: var(--red); }
-    .priority {
-      width: 6px; height: 6px; margin-left: 2px; border-radius: 50%; background: transparent;
-    }
-    .priority.high { background: #ff453a; }
-    .priority.medium { background: #ff9f0a; }
-    .priority.low { background: #8e8e93; }
     .more {
       width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 7px;
       background: transparent; color: #8e8e93; cursor: pointer; opacity: 0; transition: opacity .12s, background .12s;
@@ -310,6 +303,7 @@
     ];
     let filter = 'all';
     let editingId = null;
+    let returnFocus = null;
     const content = document.getElementById('taskContent');
     const overlay = document.getElementById('overlay');
     const form = document.getElementById('taskForm');
@@ -330,7 +324,7 @@
         {title:'Без срока', items:visible.filter(t=>!t.completed&&!t.due)},
         {title:'Выполнено', items:visible.filter(t=>t.completed)}
       ].filter(g=>g.items.length);
-      content.innerHTML = groups.length ? groups.map(g => '<section class="task-section"><h2 class="section-title">'+g.title+' <span class="section-count">'+g.items.length+'</span></h2><div class="task-list">'+g.items.map(taskRow).join('')+'</div></section>').join('') : '<div class="empty">Нет задач</div>';
+      content.innerHTML = groups.length ? groups.map(g => '<section class="task-section"><h2 class="section-title">'+g.title+'</h2><div class="task-list">'+g.items.map(taskRow).join('')+'</div></section>').join('') : '<div class="empty">Нет задач</div>';
       content.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',()=>toggleTask(Number(b.dataset.toggle))));
       content.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openDialog(Number(b.dataset.edit))));
       content.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteTask(Number(b.dataset.delete))));
@@ -342,7 +336,7 @@
       return '<article class="task-row '+(t.completed?'completed':'')+'">'+
         '<button class="check '+(t.completed?'done':'')+'" type="button" data-toggle="'+t.id+'" aria-label="'+(t.completed?'Вернуть в работу':'Отметить выполненной')+'">'+(t.completed?icon('<path d="m5 12 4 4L19 6"/>'):'')+'</button>'+
         '<div class="task-main"><button class="task-title" type="button" data-title="'+t.id+'">'+escapeHtml(t.title)+'</button>'+
-        (meta?'<div class="task-meta">'+escapeHtml(meta)+(t.priority==='high'?'<span class="priority high" title="Высокий приоритет" aria-label="Высокий приоритет"></span>':'')+'</div>':'')+
+        (meta?'<div class="task-meta">'+escapeHtml(meta)+'</div>':'')+
         '</div><button class="more" type="button" data-menu="'+t.id+'" aria-label="Действия с задачей" aria-expanded="false">'+icon('<circle cx="5" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1" fill="currentColor" stroke="none"/>')+'</button></article>';
     }
     function escapeHtml(s) { return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
@@ -361,6 +355,7 @@
     }
     function deleteTask(id) { if(confirm('Удалить задачу?')) {tasks=tasks.filter(t=>t.id!==id);render();} }
     function openDialog(id=null) {
+      returnFocus = document.activeElement;
       editingId=id;
       const task=id?tasks.find(t=>t.id===id):null;
       document.getElementById('dialogTitle').textContent=task?'Изменить задачу':'Новая задача';
@@ -371,7 +366,13 @@
       document.getElementById('category').value=task?.category||'Личное';
       overlay.classList.add('open'); setTimeout(()=>document.getElementById('title').focus(),30);
     }
-    function closeDialog() { overlay.classList.remove('open'); form.reset(); editingId=null; }
+    function closeDialog() {
+      overlay.classList.remove('open');
+      form.reset();
+      editingId=null;
+      if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus();
+      returnFocus=null;
+    }
     document.getElementById('addTask').addEventListener('click',()=>openDialog());
     document.getElementById('closeDialog').addEventListener('click',closeDialog);
     document.getElementById('cancelDialog').addEventListener('click',closeDialog);
@@ -398,7 +399,15 @@
         document.querySelector('h1').textContent='Задачи'; render();
       }
     }));
-    document.addEventListener('keydown',e=>{if(e.key==='Escape')closeDialog();});
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && overlay.classList.contains('open')) closeDialog();
+      if(e.key==='Tab' && overlay.classList.contains('open')) {
+        const controls=[...form.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled])')];
+        const first=controls[0], last=controls[controls.length-1];
+        if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+        else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+      }
+    });
     render();
   </script>
 </body>
