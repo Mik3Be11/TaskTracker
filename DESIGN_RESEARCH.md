@@ -436,6 +436,10 @@ C. **Подменю «Пространство».** Сокращает высо�
 - Page Flows: https://pageflows.com/
 - Open UI: https://github.com/21ar/open-ui
 - LottieFiles loading gallery: https://lottiefiles.com/free-animations/loading
+- LottieFiles — Minimal Loading Dots: https://lottiefiles.com/free-animation/loading-animation-dots-ZvLJFOwSEs
+- LottieFiles — 3D Orbit Dots Loader: https://lottiefiles.com/free-animation/3d-orbit-dots-loader-yrtM5pRcoD
+- LottieFiles — Five Dots Pulse Loader: https://lottiefiles.com/free-animation/five-dots-pulse-loader-syYQq0ABYR
+- LottieFiles — Animation licensing (2026-10-29): https://help.lottiefiles.com/animation-licensing-basics-
 - loading.io: https://loading.io/
 - Octopus Design System — Loading: https://www.octopus.design/latest/patterns/ui-patterns/loading-erUL7mt2
 
@@ -526,6 +530,17 @@ C. **Подменю «Пространство».** Сокращает высо�
 4. **Micro motion** — небольшая фирменная анимация для сравнения.
 
 Демонстрационная задержка 2,5 секунды искусственная и нужна исключительно для того, чтобы пользователь успел рассмотреть разницу. Её нельзя переносить в приложение.
+
+**Конкретные готовые Lottie-референсы (не выбраны):**
+- [Loading Animation Dots](https://lottiefiles.com/free-animation/loading-animation-dots-ZvLJFOwSEs) — минимальные мигающие точки; dotLottie 1.7 KB, обычный Lottie JSON 11.5 KB. Хороший ориентир для простого «система работает».
+- [3D Orbit Dots Loader](https://lottiefiles.com/free-animation/3d-orbit-dots-loader-yrtM5pRcoD) — три точки движутся по 3D-орбите, уменьшаясь и затухая при уходе за ось; dotLottie 7.5 KB, обычный JSON 99.1 KB. Более выразительный вариант с глубиной.
+- [Five Dots Pulse Loader](https://lottiefiles.com/free-animation/five-dots-pulse-loader-syYQq0ABYR) — пять точек с плавным изменением opacity на тёмно-синем фоне; dotLottie 0.93 KB, JSON 4.1 KB. Близок к сдержанному dark UI.
+
+Эти файлы опубликованы в LottieFiles как бесплатные под Lottie Simple License. LottieFiles указывает, что свободные анимации можно использовать коммерчески в приложениях и сайтах и модифицировать; при этом производная анимация сохраняет те же лицензионные условия, а credit автора необязателен, но рекомендуется. Это нужно повторно проверить перед тем, как зафиксировать конкретный ассет.
+Источники: https://help.lottiefiles.com/animation-licensing-basics- и https://lottiefiles.com/page/license
+
+**Важно:** Micro motion в нашей странице — временный CSS-placeholder для сравнения идеи, не выбранный сторонний ассет. Следующий шаг — открыть три оригинальных Lottie-превью рядом с нашим экраном загрузки и проверить, какой характер движения лучше подходит интерфейсу. Не интегрировать в приложение только на основании размера файла или привлекательности превью.
+
 
 Исходная рекомендация NN/g (страница пересмотрена 2 сентября 2026):
 - при загрузке менее 1 секунды отдельный spinner/skeleton не нужен;
