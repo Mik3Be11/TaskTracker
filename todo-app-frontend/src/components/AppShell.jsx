@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 
 import { useApp } from '../context/AppContext';
 
@@ -48,6 +48,61 @@ function AppShell() {
 
   const [activeSection, setActiveSection] = useState('tasks');
   const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const [workspaceTransition, setWorkspaceTransition] = useState('idle');
+  const transitionBusyRef = useRef(false);
+  const transitionTimeoutsRef = useRef([]);
+
+  const scheduleTransition = (callback, delay) => {
+    const timeoutId = window.setTimeout(() => {
+      transitionTimeoutsRef.current = transitionTimeoutsRef.current.filter(
+        (item) => item !== timeoutId
+      );
+      callback();
+    }, delay);
+
+    transitionTimeoutsRef.current.push(timeoutId);
+    return timeoutId;
+  };
+
+  useEffect(() => () => {
+    transitionTimeoutsRef.current.forEach((timeoutId) => {
+      window.clearTimeout(timeoutId);
+    });
+  }, []);
+
+  const handleWorkspaceSelect = (workspaceId) => {
+    setProfileMenuOpen(false);
+
+    if (
+      transitionBusyRef.current ||
+      !workspaceId ||
+      workspaceId === currentWorkspaceId
+    ) {
+      return;
+    }
+
+    const reducedMotion = window.matchMedia?.(
+      '(prefers-reduced-motion: reduce)'
+    ).matches;
+
+    if (reducedMotion) {
+      switchWorkspace(workspaceId);
+      return;
+    }
+
+    transitionBusyRef.current = true;
+    setWorkspaceTransition('out');
+
+    scheduleTransition(() => {
+      switchWorkspace(workspaceId);
+      setWorkspaceTransition('in');
+
+      scheduleTransition(() => {
+        setWorkspaceTransition('idle');
+        transitionBusyRef.current = false;
+      }, 360);
+    }, 200);
+  };
 
   const handleLogout = async () => {
     setProfileMenuOpen(false);
@@ -117,23 +172,6 @@ function AppShell() {
       <main className="main-area" id="main-content" tabIndex="-1">
         <header className="topbar">
           <div className="topbar-actions">
-            <label className="workspace-select-label">
-              <span className="sr-only">Выбрать рабочее пространство</span>
-              <select
-                value={currentWorkspaceId || ''}
-                onChange={(event) => switchWorkspace(event.target.value)}
-                disabled={workspaces.length === 0}
-                aria-label="Выбрать рабочее пространство"
-              >
-                {workspaces.map((workspace) => (
-                  <option key={workspace.id} value={workspace.id}>
-                    {workspace.name}
-                  </option>
-                ))}
-              </select>
-              <Icon name="chevronDown" size={15} />
-            </label>
-
             <div className="profile-menu-wrapper">
               <button
                 className="profile-trigger"
@@ -167,6 +205,44 @@ function AppShell() {
                         </span>
                       </div>
                     </div>
+                    {workspaces.length > 0 && (
+                      <>
+                        <div className="dropdown-divider" />
+                        <div
+                          className="workspace-menu"
+                          role="group"
+                          aria-label="Рабочие пространства"
+                        >
+                          <span className="workspace-menu-heading">
+                            Рабочее пространство
+                          </span>
+                          <div className="workspace-menu-list">
+                            {workspaces.map((workspace) => {
+                              const selected = workspace.id === currentWorkspaceId;
+
+                              return (
+                                <button
+                                  key={workspace.id}
+                                  className="workspace-menu-item"
+                                  type="button"
+                                  role="menuitemradio"
+                                  aria-checked={selected}
+                                  onClick={() => handleWorkspaceSelect(workspace.id)}
+                                >
+                                  <span className="workspace-menu-name">
+                                    {workspace.name}
+                                  </span>
+                                  <span className="workspace-menu-check" aria-hidden="true">
+                                    {selected && <Icon name="check" size={17} weight="bold" />}
+                                  </span>
+                                </button>
+                              );
+                            })}
+                          </div>
+                        </div>
+                      </>
+                    )}
+
                     <div className="dropdown-divider" />
                     <button
                       className="dropdown-action"
@@ -193,7 +269,10 @@ function AppShell() {
           </div>
         </header>
 
-        <div className="page-container">
+        <div
+          className={'page-container workspace-transition-' + workspaceTransition}
+          aria-busy={workspaceTransition !== 'idle'}
+        >
           {renderContent()}
         </div>
       </main>
