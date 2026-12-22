@@ -357,7 +357,13 @@ function LoginPage({
     const track = trackRef.current;
     const link = linkRef.current;
 
-    if (!stage || !dots || !orb || !content || !track || !link) {
+    if (!stage || !dots || !orb || !content) {
+      return () => {
+        active = false;
+      };
+    }
+
+    if (!track || !link) {
       return () => {
         active = false;
       };
