@@ -2,6 +2,18 @@ import { test, expect } from '@playwright/test';
 import AxeBuilder from '@axe-core/playwright';
 
 async function openLoginPage(page) {
+  await page.route('**/api/health/ready', async (route) => {
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'ready',
+        database: 'ok',
+        cache: 'ok',
+      }),
+    });
+  });
+
   await page.route('**/api/auth/me', async (route) => {
     await route.fulfill({
       status: 401,
@@ -11,6 +23,8 @@ async function openLoginPage(page) {
   });
 
   await page.goto('/');
+  await expect(page.locator('.telegram-login-content'))
+    .toHaveClass(/is-ready/, { timeout: 15000 });
   await expect(
     page.getByRole('link', { name: /проведите для входа/i }),
   ).toBeVisible();
