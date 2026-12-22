@@ -42,12 +42,11 @@
             }
           ]
         }
-      ]
+      ],
+      "framework": "vite"
     },
     "backend": {
       "root": "todo-app-backend",
       "framework": "fastapi",
       "entrypoint": "app.main:app",
-      "routes": [
-        {
-¶»§q«^
+ ¶»§q«^
