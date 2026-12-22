@@ -871,7 +871,7 @@ body { color-scheme: dark; }
   transition: transform 300ms cubic-bezier(.2,.8,.2,1);
 }
 
-.telegram-swipe.is-success .telegram-swipe::before {
+.telegram-swipe.is-success::before {
   background: linear-gradient(90deg, rgba(56,185,133,.32), rgba(56,185,133,.17));
 }
 
@@ -905,6 +905,7 @@ body { color-scheme: dark; }
   grid-template-columns: minmax(190px, 258px) minmax(0, 1fr);
   align-content: stretch;
   justify-items: stretch;
+  gap: 0;
   overflow: hidden;
   padding: 0;
   background: var(--canvas);
