@@ -16,7 +16,10 @@ async function openLoginPage(page) {
 
 test('login screen exposes a clear Telegram sign-in action and has no axe violations', async ({ page }) => {
   await openLoginPage(page);
-  await expect(page.getByRole('button', { name: /продолжить через telegram/i })).toBeVisible();
+  const telegramLoginLink = page.getByRole('link', { name: /продолжить через telegram/i });
+  await expect(telegramLoginLink).toBeVisible();
+  await expect(telegramLoginLink).toHaveAttribute('href', '/api/auth/telegram/login');
+  await expect(telegramLoginLink).toHaveAttribute('target', '_top');
 
   const accessibility = await new AxeBuilder({ page }).analyze();
   expect(accessibility.violations).toEqual([]);
@@ -58,7 +61,7 @@ test('login screen has visible keyboard focus', async ({ page }) => {
   expect(focusState.hasOutline).toBe(true);
 });
 
-test('clicking the Telegram button starts the server-side OIDC redirect', async ({ page }) => {
+test('following the Telegram login link starts the server-side OIDC redirect', async ({ page }) => {
   await openLoginPage(page);
 
   await page.route('**/api/auth/telegram/login', async (route) => {
@@ -69,7 +72,7 @@ test('clicking the Telegram button starts the server-side OIDC redirect', async 
     });
   });
 
-  await page.getByRole('button', { name: /продолжить через telegram/i }).click();
+  await page.getByRole('link', { name: /продолжить через telegram/i }).click();
   await expect(page).toHaveURL(/\/api\/auth\/telegram\/login$/);
   await expect(page.getByText('Telegram authorization request received')).toBeVisible();
 });
