@@ -190,7 +190,10 @@ def workspace_api():
 
 
 def _workspace_headers(workspace_id="workspace-a"):
-    return {"X-Workspace-ID": workspace_id}
+    return {
+        "X-Workspace-ID": workspace_id,
+        "X-Requested-With": "XMLHttpRequest",
+    }
 
 
 @pytest.mark.parametrize(
