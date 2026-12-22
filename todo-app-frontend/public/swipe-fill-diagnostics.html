@@ -7,8 +7,8 @@
 :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;--line:#2a3441}
 *{box-sizing:border-box}html,body{width:100%;min-width:320px;min-height:100%;margin:0;background:#0b0e13}body{min-height:100vh;min-height:100svh;overflow:hidden}
 main{position:relative;display:grid;min-height:100vh;min-height:100svh;place-items:center;overflow:hidden;background:#0b0e13}
-.track{--p:0;--x:0px;--fill-width:29px;--fill-opacity:0;position:relative;width:min(408px,calc(100vw - 48px));height:70px;padding:0;overflow:hidden;isolation:isolate;border:1px solid var(--line);border-radius:999px;outline:none;background:linear-gradient(180deg,#1d242e,#171d26);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 18px 48px rgba(0,0,0,.24);cursor:default;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
-.track:before{position:absolute;z-index:0;top:0;bottom:0;left:5px;width:var(--fill-width);border-radius:inherit;background:linear-gradient(90deg,rgba(34,158,217,.42),rgba(34,158,217,.18));opacity:var(--fill-opacity);content:"";transition:width 300ms cubic-bezier(.2,.8,.2,1),opacity 150ms linear;pointer-events:none}
+.track{--p:0;--x:0px;--fill-width:0px;--fill-opacity:0;position:relative;width:min(408px,calc(100vw - 48px));height:70px;padding:0;overflow:hidden;isolation:isolate;border:1px solid var(--line);border-radius:999px;outline:none;background:linear-gradient(180deg,#1d242e,#171d26);box-shadow:inset 0 1px 0 rgba(255,255,255,.035),0 18px 48px rgba(0,0,0,.24);cursor:default;user-select:none;-webkit-tap-highlight-color:transparent;touch-action:pan-y}
+.track:before{position:absolute;z-index:0;top:0;bottom:0;left:5px;width:var(--fill-width);border-radius:inherit;background:linear-gradient(90deg,rgba(34,158,217,.42),rgba(34,158,217,.18));opacity:var(--fill-opacity);content:"";transition:width 300ms cubic-bezier(.2,.8,.2,1),opacity 300ms cubic-bezier(.2,.8,.2,1);pointer-events:none}
 .track.dragging:before{transition:none}.track:focus-visible{outline:2px solid rgba(112,190,242,.9);outline-offset:5px}
 .label{position:absolute;z-index:1;inset:0 68px 0 78px;display:grid;place-items:center;color:#c4cfdb;font-size:15px;font-weight:520;letter-spacing:-.015em;white-space:nowrap;opacity:calc(1 - var(--p)*1.25);transform:translateX(calc(var(--p)*8px));transition:opacity 110ms linear,transform 110ms linear;pointer-events:none}
 .thumb{position:absolute;z-index:2;top:5px;left:5px;display:grid;width:58px;height:58px;place-items:center;border:0;border-radius:50%;background:transparent;box-shadow:0 4px 13px rgba(0,0,0,.22);transform:translate3d(var(--x),0,0);transition:transform 300ms cubic-bezier(.2,.8,.2,1);cursor:grab;touch-action:none;will-change:transform}
@@ -28,7 +28,7 @@ const track=document.getElementById('track'),thumb=document.getElementById('thum
 let p=0,pointer=null,startX=0,startP=0;
 function travel(){return Math.max(0,track.clientWidth-thumb.offsetWidth-inset*2)}
 function paint(v){
- p=Math.max(0,Math.min(1,v));const x=p*travel(),w=thumb.offsetWidth/2+x;
+ p=Math.max(0,Math.min(1,v));const x=p*travel(),w=p>0?thumb.offsetWidth/2+x:0;
  track.style.setProperty('--p',String(p));track.style.setProperty('--x',x+'px');track.style.setProperty('--fill-width',w+'px');track.style.setProperty('--fill-opacity',p>0?'1':'0');
  track.setAttribute('aria-valuenow',String(Math.round(p*100)));track.setAttribute('aria-valuetext',p>=1?'Готово':'Прогресс '+Math.round(p*100)+' процентов');
 }
