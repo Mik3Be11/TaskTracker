@@ -92,6 +92,71 @@ test('shows the three animated dots while backend readiness is pending', async (
   releaseReadiness();
 });
 
+test('continues the active startup wave and converges at its next cycle boundary', async ({ page }) => {
+  let releaseReadiness;
+  const readinessGate = new Promise((resolve) => {
+    releaseReadiness = resolve;
+  });
+
+  await page.route('**/api/health/ready', async (route) => {
+    await readinessGate;
+    await route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      body: JSON.stringify({
+        status: 'ready',
+        database: 'ok',
+        cache: 'ok',
+      }),
+    });
+  });
+
+  await page.route('**/api/auth/me', async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: 'application/json',
+      body: JSON.stringify({ detail: 'Authentication required' }),
+    });
+  });
+
+  await page.goto('/');
+  await page.waitForRequest((request) => request.url().endsWith('/api/health/ready'));
+
+  const firstDot = page.locator('.login-startup-dots span').first();
+
+  await expect.poll(async () => firstDot.evaluate((element) => {
+    const animation = element.getAnimations()[0];
+    const phase = animation ? Number(animation.currentTime ?? 0) % 3000 : 0;
+    return phase > 1000 && phase < 1800;
+  }), { timeout: 6000, interval: 25 }).toBe(true);
+
+  const phaseBeforeResponse = await firstDot.evaluate((element) => {
+    const animation = element.getAnimations()[0];
+    return Number(animation.currentTime ?? 0) % 3000;
+  });
+
+  releaseReadiness();
+
+  await expect.poll(() => firstDot.evaluate((element) => {
+    const animation = element.getAnimations()[0];
+    return animation?.effect?.getTiming().iterations ?? null;
+  }), { timeout: 1500, interval: 25 }).toBe(1);
+
+  const phaseAfterResponse = await firstDot.evaluate((element) => {
+    const animation = element.getAnimations()[0];
+    return Number(animation.currentTime ?? 0);
+  });
+
+  expect(phaseAfterResponse).toBeGreaterThanOrEqual(phaseBeforeResponse - 50);
+  expect(phaseAfterResponse).toBeLessThan(phaseBeforeResponse + 300);
+
+  const remainingCycleTime = 3000 - phaseAfterResponse;
+  await expect.poll(
+    () => page.locator('.login-startup-orb').evaluate((orb) => orb.hidden),
+    { timeout: remainingCycleTime + 1000, interval: 25 },
+  ).toBe(false);
+});
+
 test('login screen exposes an accessible Telegram swipe control', async ({ page }) => {
   await openLoginPage(page);
 
