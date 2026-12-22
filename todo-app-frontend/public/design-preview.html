@@ -1,0 +1,487 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0e13">
+  <title>TaskTracker — тёмная концепция</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      color: #1d1d1f;
+      background: #fff;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --sidebar: #f5f5f7;
+      --canvas: #fff;
+      --line: #e8e8ed;
+      --secondary: #86868b;
+      --tertiary: #aeaeb2;
+      --blue: #007aff;
+      --blue-soft: #e8f2ff;
+      --red: #ff453a;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; min-height: 100vh; background: var(--canvas); }
+    button, input, textarea, select { font: inherit; }
+    button { -webkit-tap-highlight-color: transparent; }
+    .app { display: grid; grid-template-columns: 232px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky; top: 0; height: 100vh; display: flex; flex-direction: column;
+      padding: 27px 14px 16px; background: var(--sidebar); border-right: 1px solid var(--line);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; padding: 0 10px 28px; color: #1d1d1f; text-decoration: none; }
+    .brand-mark { width: 25px; height: 25px; display: grid; place-items: center; border-radius: 7px; background: var(--blue); color: white; }
+    .brand-mark svg { width: 15px; height: 15px; }
+    .brand-name { font-size: 15px; font-weight: 650; letter-spacing: -.025em; }
+    .workspace {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%;
+      padding: 10px 10px; margin-bottom: 22px; border: 0; border-radius: 8px;
+      background: transparent; color: #333336; text-align: left; cursor: pointer;
+    }
+    .workspace:hover, .profile:hover { background: #eaeaed; }
+    .workspace-name { overflow: hidden; font-size: 13px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+    .workspace svg { color: var(--secondary); flex: 0 0 auto; }
+    .nav { display: grid; gap: 3px; }
+    .nav-item {
+      display: flex; align-items: center; gap: 11px; min-height: 36px; width: 100%;
+      padding: 0 10px; border: 0; border-radius: 7px; color: #4a4a4f;
+      background: transparent; text-align: left; font-size: 13px; font-weight: 450; cursor: pointer;
+      transition: background .14s ease, color .14s ease;
+    }
+    .nav-item svg { width: 17px; height: 17px; color: #737378; flex: 0 0 auto; }
+    .nav-item:hover { background: #eaeaed; color: #1d1d1f; }
+    .nav-item.active { background: #e5e5ea; color: #1d1d1f; font-weight: 600; }
+    .nav-item.active svg { color: #333337; }
+    .sidebar-spacer { flex: 1; }
+    .profile {
+      display: flex; align-items: center; gap: 9px; width: 100%; padding: 9px 8px;
+      border: 0; border-radius: 8px; background: transparent; text-align: left; cursor: pointer;
+    }
+    .avatar {
+      display: grid; place-items: center; width: 29px; height: 29px; flex: 0 0 29px;
+      border-radius: 50%; background: #d7e6f7; color: #28527e; font-size: 11px; font-weight: 650;
+    }
+    .profile-name { min-width: 0; overflow: hidden; color: #424247; font-size: 12px; font-weight: 550; text-overflow: ellipsis; white-space: nowrap; }
+    .profile svg { margin-left: auto; color: var(--secondary); }
+    .main { min-width: 0; background: var(--canvas); }
+    .content { width: min(100%, 950px); margin: 0 auto; padding: 49px 54px 80px; }
+    .page-header { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 31px; }
+    h1 { margin: 0; color: #1d1d1f; font-size: 30px; line-height: 1.15; font-weight: 680; letter-spacing: -.045em; }
+    .add-button {
+      width: 36px; height: 36px; display: grid; place-items: center; flex: 0 0 36px;
+      border: 0; border-radius: 9px; background: var(--blue); color: white; cursor: pointer;
+      transition: background .14s ease, transform .14s ease;
+    }
+    .add-button:hover { background: #006de5; }
+    .add-button:active { transform: scale(.96); }
+    .add-button svg { width: 19px; height: 19px; }
+    .list-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+    .tabs { display: flex; align-items: center; gap: 21px; min-width: 0; }
+    .tab {
+      position: relative; padding: 0 0 9px; border: 0; background: transparent; color: var(--secondary);
+      font-size: 13px; font-weight: 500; white-space: nowrap; cursor: pointer;
+    }
+    .tab:hover { color: #353539; }
+    .tab.active { color: #1d1d1f; font-weight: 620; }
+    .tab.active::after { position: absolute; right: 0; bottom: 0; left: 0; height: 2px; border-radius: 2px; background: var(--blue); content: ""; }
+    .search {
+      display: flex; align-items: center; gap: 8px; min-width: 150px; width: 215px;
+      color: var(--secondary);
+    }
+    .search svg { width: 16px; height: 16px; flex: 0 0 auto; }
+    .search input { width: 100%; min-width: 0; padding: 6px 0; border: 0; outline: 0; background: transparent; color: #1d1d1f; font-size: 13px; }
+    .search input::placeholder { color: #a1a1a6; }
+    .search:focus-within { color: var(--blue); }
+    .task-section { margin-top: 27px; }
+    .section-title { display: flex; align-items: baseline; gap: 8px; margin: 0 0 7px; color: #636368; font-size: 12px; font-weight: 620; }
+    .task-list { border-top: 1px solid var(--line); }
+    .task-row {
+      position: relative; display: grid; grid-template-columns: 22px minmax(0,1fr) 28px; align-items: center;
+      gap: 12px; min-height: 60px; padding: 8px 2px; border-bottom: 1px solid var(--line);
+    }
+    .check {
+      width: 19px; height: 19px; display: grid; place-items: center; border: 1.5px solid #b8b8be;
+      border-radius: 50%; background: white; color: white; cursor: pointer; transition: background .14s, border-color .14s;
+    }
+    .check:hover { border-color: var(--blue); }
+    .check.done { border-color: var(--blue); background: var(--blue); }
+    .check svg { width: 12px; height: 12px; }
+    .task-main { min-width: 0; display: flex; flex-direction: column; gap: 4px; }
+    .task-title {
+      display: block; width: fit-content; max-width: 100%; padding: 0; border: 0;
+      background: transparent; color: #29292d; text-align: left; font-size: 14px; line-height: 1.35;
+      font-weight: 520; cursor: pointer; overflow-wrap: anywhere;
+    }
+    .task-title:hover { color: var(--blue); }
+    .task-row.completed .task-title { color: #a0a0a5; text-decoration: line-through; text-decoration-thickness: 1px; }
+    .task-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; color: #929298; font-size: 11px; line-height: 1.25; }
+    .meta-dot { color: #c4c4c8; }
+    .task-meta .overdue { color: var(--red); }
+    .more {
+      width: 28px; height: 28px; display: grid; place-items: center; border: 0; border-radius: 7px;
+      background: transparent; color: #8e8e93; cursor: pointer; opacity: 0; transition: opacity .12s, background .12s;
+    }
+    .task-row:hover .more, .more:focus-visible, .more[aria-expanded="true"] { opacity: 1; }
+    .more:hover { background: #f0f0f3; color: #424247; }
+    .more svg { width: 17px; height: 17px; }
+    .menu {
+      position: absolute; z-index: 4; top: 43px; right: 0; min-width: 145px; padding: 5px;
+      border: 1px solid #e5e5e9; border-radius: 9px; background: #fff;
+      box-shadow: 0 8px 28px rgba(0,0,0,.12);
+    }
+    .menu button { display: block; width: 100%; padding: 8px 10px; border: 0; border-radius: 6px; background: transparent; color: #333338; text-align: left; font-size: 12px; cursor: pointer; }
+    .menu button:hover { background: #f3f3f5; }
+    .menu button.danger { color: #d92d20; }
+    .empty { padding: 48px 0; color: var(--secondary); text-align: center; font-size: 13px; }
+    .mobile-nav { display: none; }
+    .overlay {
+      position: fixed; inset: 0; z-index: 20; display: none; place-items: center; padding: 22px;
+      background: rgba(25,25,30,.28); -webkit-backdrop-filter: blur(7px); backdrop-filter: blur(7px);
+    }
+    .overlay.open { display: grid; }
+    .dialog {
+      width: min(100%, 470px); padding: 25px; border: 1px solid rgba(255,255,255,.7);
+      border-radius: 16px; background: rgba(255,255,255,.97); box-shadow: 0 24px 80px rgba(0,0,0,.18);
+    }
+    .dialog-header { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin-bottom: 21px; }
+    .dialog h2 { margin: 0; font-size: 20px; font-weight: 650; letter-spacing: -.035em; }
+    .close {
+      width: 29px; height: 29px; display: grid; place-items: center; border: 0; border-radius: 50%;
+      background: #f0f0f2; color: #65656a; cursor: pointer;
+    }
+    .close:hover { background: #e7e7eb; }
+    .close svg { width: 15px; height: 15px; }
+    .field { display: grid; gap: 7px; margin-top: 15px; color: #636368; font-size: 12px; font-weight: 560; }
+    .field input, .field textarea, .field select {
+      width: 100%; min-height: 40px; padding: 9px 11px; border: 1px solid #dcdce1;
+      border-radius: 8px; outline: 0; background: #fff; color: #1d1d1f; font-size: 13px; font-weight: 400;
+    }
+    .field textarea { min-height: 76px; resize: vertical; }
+    .field input:focus, .field textarea:focus, .field select:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(0,122,255,.13); }
+    .field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 13px; }
+    .dialog-actions { display: flex; justify-content: flex-end; gap: 9px; margin-top: 23px; }
+    .dialog-actions button { min-height: 36px; padding: 0 14px; border: 0; border-radius: 8px; font-size: 12px; font-weight: 600; cursor: pointer; }
+    .cancel { background: #f0f0f2; color: #424247; }
+    .save { background: var(--blue); color: #fff; }
+    .save:hover { background: #006de5; }
+    button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
+      outline: 2px solid rgba(0,122,255,.7); outline-offset: 2px;
+    }
+    @media (max-width: 760px) {
+      .app { display: block; min-height: 100vh; }
+      .sidebar { display: none; }
+      .content { padding: 31px 21px 102px; }
+      .page-header { margin-bottom: 25px; }
+      h1 { font-size: 27px; }
+      .list-toolbar { align-items: flex-start; flex-direction: column; gap: 15px; margin-bottom: 19px; }
+      .tabs { width: 100%; gap: 20px; }
+      .search { width: 100%; border-bottom: 1px solid var(--line); padding-bottom: 8px; }
+      .task-section { margin-top: 23px; }
+      .task-row { min-height: 64px; grid-template-columns: 22px minmax(0,1fr) 28px; }
+      .more { opacity: 1; }
+      .mobile-nav {
+        position: fixed; right: 0; bottom: 0; left: 0; z-index: 10; display: grid;
+        grid-template-columns: repeat(4,1fr); padding: 8px 8px max(8px, env(safe-area-inset-bottom));
+        border-top: 1px solid rgba(220,220,225,.9); background: rgba(250,250,252,.92);
+        -webkit-backdrop-filter: saturate(180%) blur(20px); backdrop-filter: saturate(180%) blur(20px);
+      }
+      .mobile-nav button {
+        display: grid; justify-items: center; gap: 3px; padding: 5px 0; border: 0;
+        background: transparent; color: #86868b; font-size: 10px; cursor: pointer;
+      }
+      .mobile-nav button.active { color: var(--blue); }
+      .mobile-nav svg { width: 18px; height: 18px; }
+      .dialog { padding: 21px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; }
+    }
+  
+    :root {
+      color-scheme: dark;
+      --sidebar: #101318;
+      --canvas: #0b0e13;
+      --line: #252b35;
+      --secondary: #8d96a4;
+      --tertiary: #66707e;
+      --blue: #3698ec;
+      --blue-soft: #172a3b;
+      --red: #ff7777;
+    }
+    body { background:var(--canvas); color:#eceff4; }
+    .app,.main { background:var(--canvas); }
+    .sidebar { background:var(--sidebar); border-right-color:#252b35; }
+    .workspace { color:#d5dae2; }
+    .workspace:hover,.profile:hover { background:#1b2029; }
+    .workspace svg,.workspace i,.profile svg,.profile i { color:#8d96a4; }
+    .nav-item { color:#aab2bf; }
+    .nav-item i { width:17px; font-size:17px; color:#8791a0; }
+    .nav-item:hover { background:#1b2029; color:#f4f6fa; }
+    .nav-item.active { background:#242b36; color:#f4f6fa; }
+    .nav-item.active i { color:#8abfff; }
+    .profile-name { color:#d6dbe3; }
+    h1 { color:#f2f4f8; }
+    .add-button { background:#2f91e3; }
+    .add-button:hover { background:#48a2ef; }
+    .tabs .tab { color:#8c95a3; }
+    .tabs .tab:hover,.tabs .tab.active { color:#f0f3f8; }
+    .tab.active::after { background:#4ba4f0; }
+    .search { color:#7f8998; }
+    .search input { color:#f0f3f8; }
+    .search input::placeholder { color:#6f7988; }
+    .task-section .section-title { color:#9aa3b0; }
+    .task-list { border-top-color:var(--line); }
+    .task-row { border-bottom-color:var(--line); }
+    .task-title { color:#e4e8ef; }
+    .task-title:hover { color:#75b9ff; }
+    .task-meta { color:#8c96a5; }
+    .meta-dot { color:#596271; }
+    .check { border-color:#586272; background:#151a22; color:white; }
+    .check:hover { border-color:#62aff8; }
+    .check.done { border-color:#318ddc; background:#318ddc; }
+    .more { color:#778292; }
+    .more i { font-size:19px; }
+    .more:hover { background:#252c37; color:#e4e9f1; }
+    .menu { border-color:#303844; background:#1a2029; box-shadow:0 12px 32px rgba(0,0,0,.4); }
+    .menu button { color:#e0e5ed; }
+    .menu button:hover { background:#29313d; }
+    .menu button.danger { color:#ff8585; }
+    .empty { color:#8e98a7; }
+    .mobile-nav { border-top-color:#282f39; background:rgba(15,18,24,.94); }
+    .mobile-nav button { color:#8b95a4; }
+    .mobile-nav button.active { color:#70b7ff; }
+    .overlay { background:rgba(0,0,0,.58); }
+    .dialog { border-color:#303844; background:#171c24; box-shadow:0 24px 80px rgba(0,0,0,.5); }
+    .dialog h2 { color:#f2f4f8; }
+    .close { background:#252c36; color:#c1c9d4; }
+    .close:hover { background:#313a47; }
+    .field { color:#aeb7c4; }
+    .field input,.field textarea,.field select { border-color:#3a4350; background:#10151c; color:#eef1f6; }
+    .field input:focus,.field textarea:focus,.field select:focus { border-color:#4ca7f4; box-shadow:0 0 0 3px rgba(76,167,244,.16); }
+    .field input::placeholder,.field textarea::placeholder { color:#697485; }
+    .cancel { background:#29313c; color:#dbe1e9; }
+    .save { background:#328fda; color:#fff; }
+    .save:hover { background:#4ba5ed; }
+    .ph { display:inline-block; line-height:1; vertical-align:middle; }
+    .sidebar .ph,.workspace .ph,.profile .ph { font-size:16px; }
+    .add-button .ph { font-size:20px; }
+    .search .ph { font-size:17px; }
+    .close .ph { font-size:16px; }
+    @media (max-width:760px) {
+      .mobile-nav { padding-bottom:max(8px,env(safe-area-inset-bottom)); }
+      .mobile-nav .ph { font-size:20px; }
+    }
+
+  </style>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar">
+      <button class="workspace" type="button" aria-label="Выбрать рабочее пространство">
+        <span class="workspace-name">Личное пространство</span>
+        <i class="ph ph-caret-down" aria-hidden="true"></i>
+      </button>
+      <nav class="nav" aria-label="Основная навигация">
+        <button class="nav-item active" type="button" data-nav="tasks">
+          <i class="ph ph-list-checks" aria-hidden="true"></i><span>Задачи</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="categories">
+          <i class="ph ph-tag" aria-hidden="true"></i><span>Категории</span>
+        </button>
+        <button class="nav-item" type="button" data-nav="team">
+          <i class="ph ph-users-three" aria-hidden="true"></i><span>Команда</span>
+        </button>
+      </nav>
+      <div class="sidebar-spacer"></div>
+      <nav class="nav" aria-label="Настройки">
+        <button class="nav-item" type="button" data-nav="settings">
+          <i class="ph ph-gear-six" aria-hidden="true"></i><span>Настройки</span>
+        </button>
+      </nav>
+      <button class="profile" type="button" aria-label="Профиль пользователя">
+        <span class="avatar">МК</span><span class="profile-name">Михаил</span>
+        <i class="ph ph-caret-down" aria-hidden="true"></i>
+      </button>
+    </aside>
+
+    <main class="main">
+      <div class="content">
+        <header class="page-header">
+          <h1>Задачи</h1>
+          <button class="add-button" id="addTask" type="button" aria-label="Новая задача" title="Новая задача">
+            <i class="ph ph-plus" aria-hidden="true"></i>
+          </button>
+        </header>
+        <section class="list-toolbar" aria-label="Управление списком задач">
+          <div class="tabs" role="tablist" aria-label="Фильтр задач">
+            <button class="tab active" type="button" role="tab" aria-selected="true" data-filter="all">Все</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-filter="active">В работе</button>
+            <button class="tab" type="button" role="tab" aria-selected="false" data-filter="completed">Выполненные</button>
+          </div>
+          <label class="search">
+            <i class="ph ph-magnifying-glass" aria-hidden="true"></i>
+            <input id="search" type="search" placeholder="Поиск задач" aria-label="Поиск задач">
+          </label>
+        </section>
+        <div id="taskContent" aria-live="polite"></div>
+      </div>
+    </main>
+    <nav class="mobile-nav" aria-label="Основная навигация">
+      <button class="active" type="button" data-nav="tasks"><i class="ph ph-list-checks" aria-hidden="true"></i><span>Задачи</span></button>
+      <button type="button" data-nav="categories"><i class="ph ph-tag" aria-hidden="true"></i><span>Категории</span></button>
+      <button type="button" data-nav="team"><i class="ph ph-users-three" aria-hidden="true"></i><span>Команда</span></button>
+      <button type="button" data-nav="settings"><i class="ph ph-gear-six" aria-hidden="true"></i><span>Настройки</span></button>
+    </nav>
+  </div>
+
+  <div class="overlay" id="overlay" role="presentation">
+    <form class="dialog" id="taskForm" role="dialog" aria-modal="true" aria-labelledby="dialogTitle">
+      <div class="dialog-header">
+        <h2 id="dialogTitle">Новая задача</h2>
+        <button class="close" id="closeDialog" type="button" aria-label="Закрыть">
+          <i class="ph ph-x" aria-hidden="true"></i>
+        </button>
+      </div>
+      <label class="field">Название<input id="title" name="title" required maxlength="200" placeholder="Название задачи"></label>
+      <label class="field">Описание<textarea id="description" name="description" rows="2" placeholder="Описание"></textarea></label>
+      <div class="field-row">
+        <label class="field">Срок<input id="due" name="due" type="date"></label>
+        <label class="field">Приоритет<select id="priority" name="priority"><option value="medium">Обычный</option><option value="high">Высокий</option><option value="low">Низкий</option></select></label>
+      </div>
+      <label class="field">Категория<select id="category" name="category"><option>Личное</option><option>Работа</option><option>Покупки</option></select></label>
+      <div class="dialog-actions">
+        <button class="cancel" id="cancelDialog" type="button">Отмена</button>
+        <button class="save" type="submit">Сохранить</button>
+      </div>
+    </form>
+  </div>
+
+  <script>
+    const today = new Date();
+    const dateString = (offset) => {
+      const d = new Date(today); d.setDate(d.getDate() + offset);
+      return [d.getFullYear(), String(d.getMonth()+1).padStart(2,'0'), String(d.getDate()).padStart(2,'0')].join('-');
+    };
+    let tasks = [
+      {id:1,title:'Подготовить документы к поездке',description:'',due:dateString(0),category:'Личное',priority:'high',completed:false},
+      {id:2,title:'Купить продукты',description:'',due:dateString(0),category:'Покупки',priority:'medium',completed:false},
+      {id:3,title:'Позвонить в сервисный центр',description:'Уточнить статус ремонта',due:dateString(1),category:'Личное',priority:'low',completed:false},
+      {id:4,title:'Подготовить презентацию',description:'',due:dateString(3),category:'Работа',priority:'medium',completed:false},
+      {id:5,title:'Разобрать фотографии',description:'',due:'',category:'Личное',priority:'low',completed:false},
+      {id:6,title:'Оплатить интернет',description:'',due:dateString(-1),category:'Личное',priority:'low',completed:true}
+    ];
+    let filter = 'all';
+    let editingId = null;
+    let returnFocus = null;
+    const content = document.getElementById('taskContent');
+    const overlay = document.getElementById('overlay');
+    const form = document.getElementById('taskForm');
+    const search = document.getElementById('search');
+    const fmtDate = (s) => {
+      if (!s) return '';
+      const d = new Date(s+'T00:00:00');
+      return new Intl.DateTimeFormat('ru-RU',{day:'numeric',month:'short'}).format(d).replace('.','');
+    };
+    const icon = (path) => '<i class="ph ph-circle" aria-hidden="true"></i>';
+    function render() {
+      const q = search.value.trim().toLocaleLowerCase('ru');
+      let visible = tasks.filter(t => (filter==='all' || (filter==='active'&&!t.completed) || (filter==='completed'&&t.completed)) && (!q || (t.title+' '+t.description+' '+t.category).toLocaleLowerCase('ru').includes(q)));
+      visible.sort((a,b) => (a.completed-b.completed) || ((a.due||'9999').localeCompare(b.due||'9999')));
+      const groups = [
+        {title:'Сегодня', items:visible.filter(t=>!t.completed&&t.due===dateString(0))},
+        {title:'Предстоящие', items:visible.filter(t=>!t.completed&&t.due&&t.due>dateString(0))},
+        {title:'Без срока', items:visible.filter(t=>!t.completed&&!t.due)},
+        {title:'Выполнено', items:visible.filter(t=>t.completed)}
+      ].filter(g=>g.items.length);
+      content.innerHTML = groups.length ? groups.map(g => '<section class="task-section"><h2 class="section-title">'+g.title+'</h2><div class="task-list">'+g.items.map(taskRow).join('')+'</div></section>').join('') : '<div class="empty">Нет задач</div>';
+      content.querySelectorAll('[data-toggle]').forEach(b=>b.addEventListener('click',()=>toggleTask(Number(b.dataset.toggle))));
+      content.querySelectorAll('[data-edit]').forEach(b=>b.addEventListener('click',()=>openDialog(Number(b.dataset.edit))));
+      content.querySelectorAll('[data-delete]').forEach(b=>b.addEventListener('click',()=>deleteTask(Number(b.dataset.delete))));
+      content.querySelectorAll('[data-menu]').forEach(b=>b.addEventListener('click',()=>toggleMenu(Number(b.dataset.menu))));
+      content.querySelectorAll('[data-title]').forEach(b=>b.addEventListener('click',()=>openDialog(Number(b.dataset.title))));
+    }
+    function taskRow(t) {
+      const meta = [t.category, t.due ? fmtDate(t.due) : ''].filter(Boolean).join(' · ');
+      return '<article class="task-row '+(t.completed?'completed':'')+'">'+
+        '<button class="check '+(t.completed?'done':'')+'" type="button" data-toggle="'+t.id+'" aria-label="'+(t.completed?'Вернуть в работу':'Отметить выполненной')+'">'+(t.completed?icon('check'):'')+'</button>'+
+        '<div class="task-main"><button class="task-title" type="button" data-title="'+t.id+'">'+escapeHtml(t.title)+'</button>'+
+        (meta?'<div class="task-meta">'+escapeHtml(meta)+'</div>':'')+
+        '</div><button class="more" type="button" data-menu="'+t.id+'" aria-label="Действия с задачей" aria-expanded="false">'+icon('dots-three')+'</button></article>';
+    }
+    function escapeHtml(s) { return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+    function toggleTask(id) { const t=tasks.find(x=>x.id===id); if(t){t.completed=!t.completed;render();} }
+    function toggleMenu(id) {
+      const row = content.querySelector('[data-menu="'+id+'"]')?.closest('.task-row');
+      if(!row)return;
+      content.querySelectorAll('.menu').forEach(m=>m.remove());
+      const btn=row.querySelector('.more'); btn.setAttribute('aria-expanded','true');
+      const menu=document.createElement('div'); menu.className='menu';
+      menu.innerHTML='<button type="button" data-edit="'+id+'">Изменить</button><button type="button" class="danger" data-delete="'+id+'">Удалить</button>';
+      row.append(menu);
+      menu.querySelector('[data-edit]').addEventListener('click',()=>openDialog(id));
+      menu.querySelector('[data-delete]').addEventListener('click',()=>deleteTask(id));
+      document.addEventListener('click',function closeMenu(e){if(!menu.contains(e.target)&&e.target!==btn){menu.remove();btn.setAttribute('aria-expanded','false');document.removeEventListener('click',closeMenu);}});
+    }
+    function deleteTask(id) { if(confirm('Удалить задачу?')) {tasks=tasks.filter(t=>t.id!==id);render();} }
+    function openDialog(id=null) {
+      returnFocus = document.activeElement;
+      editingId=id;
+      const task=id?tasks.find(t=>t.id===id):null;
+      document.getElementById('dialogTitle').textContent=task?'Изменить задачу':'Новая задача';
+      document.getElementById('title').value=task?.title||'';
+      document.getElementById('description').value=task?.description||'';
+      document.getElementById('due').value=task?.due||'';
+      document.getElementById('priority').value=task?.priority||'medium';
+      document.getElementById('category').value=task?.category||'Личное';
+      overlay.classList.add('open'); setTimeout(()=>document.getElementById('title').focus(),30);
+    }
+    function closeDialog() {
+      overlay.classList.remove('open');
+      form.reset();
+      editingId=null;
+      if (returnFocus && typeof returnFocus.focus === 'function') returnFocus.focus();
+      returnFocus=null;
+    }
+    document.getElementById('addTask').addEventListener('click',()=>openDialog());
+    document.getElementById('closeDialog').addEventListener('click',closeDialog);
+    document.getElementById('cancelDialog').addEventListener('click',closeDialog);
+    overlay.addEventListener('click',e=>{if(e.target===overlay)closeDialog();});
+    form.addEventListener('submit',e=>{
+      e.preventDefault();
+      const value={title:document.getElementById('title').value.trim(),description:document.getElementById('description').value.trim(),due:document.getElementById('due').value,priority:document.getElementById('priority').value,category:document.getElementById('category').value};
+      if(!value.title)return;
+      if(editingId){Object.assign(tasks.find(t=>t.id===editingId),value);} else {tasks.push({id:Math.max(0,...tasks.map(t=>t.id))+1,...value,completed:false});}
+      closeDialog();render();
+    });
+    search.addEventListener('input',render);
+    document.querySelectorAll('[data-filter]').forEach(b=>b.addEventListener('click',()=>{
+      filter=b.dataset.filter;
+      document.querySelectorAll('[data-filter]').forEach(x=>{x.classList.toggle('active',x===b);x.setAttribute('aria-selected',x===b?'true':'false');});
+      render();
+    }));
+    document.querySelectorAll('[data-nav]').forEach(b=>b.addEventListener('click',()=>{
+      document.querySelectorAll('[data-nav]').forEach(x=>x.classList.toggle('active',x.dataset.nav===b.dataset.nav));
+      if(b.dataset.nav!=='tasks') {
+        document.querySelector('h1').textContent=b.dataset.nav==='categories'?'Категории':b.dataset.nav==='team'?'Команда':'Настройки';
+        content.innerHTML='<div class="empty">В этой итерации показана концепция основного экрана задач.</div>';
+      } else {
+        document.querySelector('h1').textContent='Задачи'; render();
+      }
+    }));
+    document.addEventListener('keydown',e=>{
+      if(e.key==='Escape' && overlay.classList.contains('open')) closeDialog();
+      if(e.key==='Tab' && overlay.classList.contains('open')) {
+        const controls=[...form.querySelectorAll('button:not([disabled]),input:not([disabled]),textarea:not([disabled]),select:not([disabled])')];
+        const first=controls[0], last=controls[controls.length-1];
+        if(e.shiftKey && document.activeElement===first){e.preventDefault();last.focus();}
+        else if(!e.shiftKey && document.activeElement===last){e.preventDefault();first.focus();}
+      }
+    });
+    render();
+  </script>
+</body>
+</html>

@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 
 import Icon from './components/Icon';
 import LoginPage from './components/LoginPage';
@@ -21,17 +21,35 @@ describe('TaskTracker interface primitives', () => {
     warning.mockRestore();
   });
 
-  it('presents the Telegram sign-in action and a clear explanation', () => {
+  it('renders a minimal Telegram swipe control without product branding', () => {
     render(<LoginPage error={null} onRetry={vi.fn()} invitationPending={false} />);
-    expect(screen.getByRole('heading', { name: 'Войдите в TaskTracker' })).toBeInTheDocument();
+
     const telegramLoginLink = screen.getByRole('link', {
-      name: /продолжить через telegram/i,
+      name: /проведите для входа/i,
     });
+
     expect(telegramLoginLink).toHaveAttribute(
       'href',
       `${API_BASE_URL}/auth/telegram/login`,
     );
     expect(telegramLoginLink).toHaveAttribute('target', '_top');
-    expect(screen.getByText(/личные и командные задачи/i)).toBeInTheDocument();
+    expect(screen.getByText('Проведите для входа')).toBeInTheDocument();
+    expect(screen.getByText(/переместите круг слева направо/i)).toBeInTheDocument();
+    expect(screen.getByTestId('icon-telegram')).toBeInTheDocument();
+    expect(screen.queryByText(/tasktracker/i)).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Вход через Telegram' })).toHaveClass('sr-only');
+  });
+
+  it('shows the success state when the swipe is completed with the keyboard', () => {
+    const { container } = render(
+      <LoginPage error={null} onRetry={vi.fn()} invitationPending={false} />,
+    );
+    const link = screen.getByRole('link', { name: /проведите для входа/i });
+
+    fireEvent.keyDown(link, { key: 'End' });
+
+    expect(link).toHaveClass('is-success');
+    expect(screen.getByText('Готово')).toBeInTheDocument();
+    expect(container.querySelector('[data-testid="icon-check"]')).toBeInTheDocument();
   });
 });

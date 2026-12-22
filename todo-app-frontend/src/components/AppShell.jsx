@@ -16,19 +16,6 @@ const navigationItems = [
   { id: 'settings', label: 'Настройки', icon: 'settings' },
 ];
 
-const sectionTitles = {
-  tasks: 'Задачи',
-  categories: 'Категории',
-  team: 'Команда',
-  settings: 'Настройки',
-};
-
-const roleLabels = {
-  owner: 'Владелец',
-  manager: 'Менеджер',
-  member: 'Участник',
-};
-
 
 function Avatar({ user, size = 'medium' }) {
   const initial = (user?.display_name?.trim()?.[0] || 'U').toUpperCase();
@@ -103,32 +90,10 @@ function AppShell() {
     }
   };
 
-  const workspaceKindLabel = currentWorkspace?.kind === 'personal'
-    ? 'Личное пространство'
-    : 'Командное пространство';
-
   return (
     <div className="app-layout">
       <a className="skip-link" href="#main-content">Перейти к содержимому</a>
       <aside className="sidebar">
-        <a className="sidebar-brand" href="/" aria-label="TaskTracker — главная">
-          <span className="brand-mark" aria-hidden="true">
-            <span />
-            <span />
-          </span>
-          <span className="brand-name">tasktracker</span>
-        </a>
-
-        <div className="sidebar-workspace-summary">
-          <span className="sidebar-kicker">Рабочее пространство</span>
-          <div className="sidebar-workspace-name">
-            <span className="workspace-presence-dot" />
-            <span>{currentWorkspace?.name || 'Нет пространства'}</span>
-          </div>
-          <span className="sidebar-workspace-kind">{workspaceKindLabel}</span>
-        </div>
-
-        <div className="sidebar-kicker sidebar-nav-label">Навигация</div>
         <nav className="main-navigation" aria-label="Основная навигация">
           {navigationItems.map((item) => (
             <button
@@ -147,37 +112,13 @@ function AppShell() {
 
         <div className="sidebar-spacer" />
 
-        <div className="sidebar-account">
-          <Avatar user={user} />
-          <div className="sidebar-account-info">
-            <strong>{user?.display_name}</strong>
-            <span>{roleLabels[currentWorkspace?.role] || 'Участник'}</span>
-          </div>
-          <button
-            type="button"
-            className="sidebar-account-action"
-            aria-label="Открыть настройки профиля"
-            onClick={openSettings}
-          >
-            <Icon name="settings" size={17} />
-          </button>
-        </div>
       </aside>
 
       <main className="main-area" id="main-content" tabIndex="-1">
         <header className="topbar">
-          <div className="topbar-context">
-            <span className="topbar-product">Рабочая область</span>
-            <Icon name="chevronRight" size={14} className="context-divider" />
-            <strong>{currentWorkspace?.name || 'Не выбрана'}</strong>
-          </div>
-
           <div className="topbar-actions">
             <label className="workspace-select-label">
               <span className="sr-only">Выбрать рабочее пространство</span>
-              <span className="workspace-select-kind">
-                {currentWorkspace?.kind === 'personal' ? 'Личное' : 'Команда'}
-              </span>
               <select
                 value={currentWorkspaceId || ''}
                 onChange={(event) => switchWorkspace(event.target.value)}
@@ -197,12 +138,12 @@ function AppShell() {
               <button
                 className="profile-trigger"
                 type="button"
+                aria-label="Открыть меню профиля"
                 aria-expanded={profileMenuOpen}
                 aria-haspopup="menu"
                 onClick={() => setProfileMenuOpen((open) => !open)}
               >
                 <Avatar user={user} />
-                <span className="profile-trigger-name">{user?.display_name}</span>
                 <Icon name="chevronDown" size={15} />
               </button>
 
@@ -253,10 +194,6 @@ function AppShell() {
         </header>
 
         <div className="page-container">
-          <div className="mobile-page-context">
-            <span>{sectionTitles[activeSection]}</span>
-            <span>{currentWorkspace?.name}</span>
-          </div>
           {renderContent()}
         </div>
       </main>

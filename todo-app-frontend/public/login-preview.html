@@ -1,0 +1,332 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090b10">
+  <meta name="color-scheme" content="dark">
+  <title>Вход — концепция</title>
+  <link rel="stylesheet" href="https://unpkg.com/@phosphor-icons/web@2.1.1/src/regular/style.css">
+  <style>
+    :root {
+      color-scheme: dark;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
+      font-synthesis: none;
+      text-rendering: optimizeLegibility;
+      -webkit-font-smoothing: antialiased;
+      --bg: #090b10;
+      --track: #191e27;
+      --track-border: #2b333f;
+      --text: #c2cad5;
+      --muted: #828d9d;
+      --telegram: #229ed9;
+      --success: #38b985;
+    }
+    * { box-sizing: border-box; }
+    html, body { min-width: 320px; min-height: 100%; margin: 0; }
+    body {
+      min-height: 100vh;
+      min-height: 100dvh;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background:
+        radial-gradient(ellipse at 50% 48%, rgba(35, 54, 75, .16), transparent 48%),
+        var(--bg);
+      color: #f5f7fa;
+    }
+    main {
+      width: 100%;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+    }
+    .login-slider {
+      --progress: 0%;
+      position: relative;
+      isolation: isolate;
+      display: flex;
+      align-items: center;
+      width: min(100%, 408px);
+      height: 70px;
+      padding: 5px;
+      overflow: hidden;
+      border: 1px solid var(--track-border);
+      border-radius: 999px;
+      background: linear-gradient(180deg, #1d232d, var(--track));
+      box-shadow:
+        0 18px 54px rgba(0,0,0,.32),
+        inset 0 1px 0 rgba(255,255,255,.035),
+        inset 0 -1px 0 rgba(0,0,0,.3);
+      cursor: pointer;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: pan-y;
+      transition: border-color .32s ease, background .32s ease, box-shadow .32s ease;
+    }
+    .login-slider:focus-visible {
+      outline: 2px solid rgba(86, 177, 239, .9);
+      outline-offset: 5px;
+    }
+    .login-slider::before {
+      position: absolute;
+      z-index: -1;
+      inset: 0 auto 0 0;
+      width: var(--fill-width, 0%);
+      border-radius: inherit;
+      background: linear-gradient(90deg, rgba(34,158,217,.23), rgba(34,158,217,.08));
+      content: "";
+      transition: width .1s linear, background .3s ease;
+    }
+    .slider-label {
+      position: absolute;
+      inset: 0 68px 0 78px;
+      display: grid;
+      place-items: center;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 520;
+      letter-spacing: -.015em;
+      white-space: nowrap;
+      pointer-events: none;
+      opacity: calc(1 - var(--progress-number, 0) * 1.3);
+      transform: translateX(calc(var(--progress-number, 0) * 10px));
+      transition: opacity .12s linear, transform .12s linear, color .25s ease;
+    }
+    .slider-thumb {
+      position: relative;
+      z-index: 1;
+      width: 58px;
+      height: 58px;
+      flex: 0 0 58px;
+      display: grid;
+      place-items: center;
+      border: 1px solid rgba(255,255,255,.12);
+      border-radius: 50%;
+      background: linear-gradient(145deg, #2ba9e5, #1689c8);
+      color: #fff;
+      box-shadow: 0 5px 16px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.2);
+      transform: translate3d(0,0,0);
+      will-change: transform;
+      cursor: grab;
+      touch-action: none;
+    }
+    .slider-thumb:active { cursor: grabbing; }
+    .slider-thumb .ph {
+      position: absolute;
+      font-size: 27px;
+      line-height: 1;
+      transition: opacity .2s ease, transform .32s cubic-bezier(.2,.8,.2,1);
+    }
+    .slider-thumb .ph-telegram-logo { opacity: 1; transform: scale(1) rotate(0); }
+    .slider-thumb .ph-check { opacity: 0; transform: scale(.35) rotate(-35deg); }
+    .login-slider.success {
+      border-color: rgba(56,185,133,.48);
+      box-shadow: 0 18px 54px rgba(0,0,0,.32), 0 0 28px rgba(56,185,133,.08), inset 0 1px 0 rgba(255,255,255,.04);
+    }
+    .login-slider.success::before {
+      background: linear-gradient(90deg, rgba(56,185,133,.32), rgba(56,185,133,.17));
+    }
+    .login-slider.success .slider-thumb {
+      background: linear-gradient(145deg, #42c894, #239d70);
+      border-color: rgba(255,255,255,.19);
+      box-shadow: 0 5px 20px rgba(35,157,112,.25), inset 0 1px 0 rgba(255,255,255,.24);
+      animation: thumb-confirm .42s cubic-bezier(.2,.8,.2,1) both;
+    }
+    .login-slider.success .ph-telegram-logo { opacity: 0; transform: scale(.45) rotate(38deg); }
+    .login-slider.success .ph-check { opacity: 1; transform: scale(1) rotate(0); }
+    .login-slider.success .slider-label { color: #c3f4df; opacity: 1; transform: none; }
+    .login-slider.connecting .slider-label { color: #c3f4df; }
+    .login-slider.connecting .slider-thumb { animation: none; }
+    .slider-status {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0,0,0,0);
+      white-space: nowrap;
+      border: 0;
+    }
+    @keyframes thumb-confirm {
+      0% { transform: translate3d(var(--handle-x),0,0) scale(1); }
+      42% { transform: translate3d(var(--handle-x),0,0) scale(1.09); }
+      100% { transform: translate3d(var(--handle-x),0,0) scale(1); }
+    }
+    @media (max-width: 480px) {
+      main { padding: 22px; }
+      .login-slider { height: 66px; }
+      .slider-thumb { width: 54px; height: 54px; flex-basis: 54px; }
+      .slider-label { font-size: 14px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <div
+      class="login-slider"
+      id="loginSlider"
+      role="slider"
+      tabindex="0"
+      aria-label="Проведите вправо для входа через Telegram"
+      aria-valuemin="0"
+      aria-valuemax="100"
+      aria-valuenow="0"
+      aria-valuetext="Готов к входу"
+      aria-describedby="sliderHint"
+    >
+      <span class="slider-label" id="sliderLabel">Проведите для входа</span>
+      <span class="slider-thumb" id="sliderThumb" aria-hidden="true">
+        <i class="ph ph-telegram-logo"></i>
+        <i class="ph ph-check"></i>
+      </span>
+    </div>
+    <span class="slider-status" id="sliderHint">Переместите круг слева направо или нажмите Enter, чтобы продолжить.</span>
+    <span class="slider-status" id="sliderStatus" aria-live="polite"></span>
+  </main>
+
+  <script>
+    (() => {
+      const track = document.getElementById('loginSlider');
+      const thumb = document.getElementById('sliderThumb');
+      const label = document.getElementById('sliderLabel');
+      const status = document.getElementById('sliderStatus');
+      const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+      const threshold = 0.84;
+      let progress = 0;
+      let dragging = false;
+      let moved = false;
+      let startX = 0;
+      let startProgress = 0;
+      let activePointer = null;
+      let resetTimer = null;
+      let suppressClick = false;
+
+      const clamp = (value) => Math.max(0, Math.min(1, value));
+      const travel = () => Math.max(0, track.clientWidth - thumb.offsetWidth - 10);
+
+      function paint(value, animate = false) {
+        progress = clamp(value);
+        track.style.setProperty('--progress-number', progress.toFixed(3));
+        track.style.setProperty('--fill-width', (progress * 100).toFixed(2) + '%');
+        thumb.style.setProperty('--handle-x', (progress * travel()).toFixed(1) + 'px');
+        thumb.style.transform = 'translate3d(' + (progress * travel()).toFixed(1) + 'px,0,0)';
+        if (animate) {
+          thumb.style.transition = reducedMotion.matches ? 'none' : 'transform .42s cubic-bezier(.2,.8,.2,1)';
+          track.style.transition = reducedMotion.matches ? 'none' : 'border-color .32s ease, background .32s ease, box-shadow .32s ease';
+        } else {
+          thumb.style.transition = 'none';
+        }
+        track.setAttribute('aria-valuenow', String(Math.round(progress * 100)));
+      }
+
+      function reset() {
+        clearTimeout(resetTimer);
+        track.classList.remove('success', 'connecting');
+        label.textContent = 'Проведите для входа';
+        track.setAttribute('aria-valuetext', 'Готов к входу');
+        track.setAttribute('aria-label', 'Проведите вправо для входа через Telegram');
+        status.textContent = '';
+        paint(0, true);
+      }
+
+      function confirm() {
+        if (track.classList.contains('success')) return;
+        clearTimeout(resetTimer);
+        track.classList.add('success');
+        paint(1, true);
+        label.textContent = 'Готово';
+        track.setAttribute('aria-valuenow', '100');
+        track.setAttribute('aria-valuetext', 'Вход подтверждён');
+        track.setAttribute('aria-label', 'Вход подтверждён через Telegram');
+        status.textContent = 'Вход подтверждён. Переходим к Telegram.';
+        resetTimer = setTimeout(() => {
+          track.classList.add('connecting');
+          label.textContent = 'Переходим в Telegram…';
+          status.textContent = 'Переходим в Telegram.';
+        }, 520);
+        resetTimer = setTimeout(reset, 2200);
+      }
+
+      thumb.addEventListener('pointerdown', (event) => {
+        if (track.classList.contains('success')) return;
+        clearTimeout(resetTimer);
+        dragging = true;
+        moved = false;
+        activePointer = event.pointerId;
+        startX = event.clientX;
+        startProgress = progress;
+        thumb.setPointerCapture(event.pointerId);
+        thumb.style.cursor = 'grabbing';
+      });
+
+      thumb.addEventListener('pointermove', (event) => {
+        if (!dragging || event.pointerId !== activePointer) return;
+        const delta = event.clientX - startX;
+        if (Math.abs(delta) > 3) moved = true;
+        paint(startProgress + delta / Math.max(1, travel()));
+      });
+
+      function endDrag(event) {
+        if (!dragging || (event && event.pointerId !== activePointer)) return;
+        dragging = false;
+        activePointer = null;
+        thumb.style.cursor = '';
+        if (!moved) return;
+        suppressClick = true;
+        if (progress >= threshold) {
+          confirm();
+        } else {
+          paint(0, true);
+        }
+      }
+
+      thumb.addEventListener('pointerup', endDrag);
+      thumb.addEventListener('pointercancel', () => {
+        if (dragging) {
+          dragging = false;
+          activePointer = null;
+          paint(0, true);
+        }
+      });
+
+      track.addEventListener('click', (event) => {
+        if (suppressClick) {
+          suppressClick = false;
+          event.preventDefault();
+          return;
+        }
+        if (!dragging) confirm();
+      });
+
+      track.addEventListener('keydown', (event) => {
+        if (track.classList.contains('success')) {
+          if (event.key === 'Escape' || event.key === 'Home') reset();
+          return;
+        }
+        if (event.key === 'ArrowRight' || event.key === 'ArrowUp') {
+          event.preventDefault();
+          paint(progress + 0.12, true);
+          if (progress >= threshold) confirm();
+        } else if (event.key === 'End') {
+          event.preventDefault();
+          confirm();
+        } else if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          confirm();
+        } else if (event.key === 'Home' || event.key === 'Escape') {
+          event.preventDefault();
+          reset();
+        }
+      });
+
+      window.addEventListener('resize', () => paint(progress));
+      paint(0);
+    })();
+  </script>
+</body>
+</html>

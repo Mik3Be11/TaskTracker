@@ -1,29 +1,5 @@
 
 :root {
-  --canvas: #f4f5ef;
-  --surface: #ffffff;
-  --surface-soft: #f8f9f5;
-  --surface-muted: #edf1e9;
-  --ink: #1d2d26;
-  --ink-soft: #405148;
-  --muted: #78847b;
-  --muted-strong: #5e6d63;
-  --line: #e2e7df;
-  --line-strong: #d5ddd3;
-  --pine: #1d382d;
-  --pine-light: #294b3b;
-  --pine-dark: #162c23;
-  --lime: #d2ea80;
-  --lime-soft: #edf5d9;
-  --danger: #b64e43;
-  --danger-soft: #fbefed;
-  --success: #47785b;
-  --success-soft: #edf5ee;
-  --shadow-sm: 0 2px 8px rgba(24, 44, 34, 0.045);
-  --shadow-md: 0 16px 40px rgba(24, 44, 34, 0.08);
-  --font-sans: 'DM Sans', Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  --font-display: 'Newsreader', Georgia, serif;
-  --font-mono: 'DM Mono', 'SFMono-Regular', Consolas, monospace;
   --sidebar-width: 258px;
 }
 
