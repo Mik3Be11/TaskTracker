@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090c11">
+  <title>TaskTracker — варианты загрузки</title>
+  <style>
+    :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",sans-serif;--bg:#0b0e13;--panel:#141a23;--line:#28313d;--text:#edf1f6;--muted:#8793a3;--soft:#aeb8c6;--blue:#4b9de5;--green:#41bf8b}
+    *{box-sizing:border-box}body{margin:0;min-width:320px;background:var(--bg);color:var(--text)}
+    .lab-header{max-width:1220px;margin:0 auto;padding:32px 28px 20px}
+    .lab-nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:26px}.lab-nav a{color:var(--muted);text-decoration:none;padding:7px 10px;border-radius:8px;font-size:12px}.lab-nav a.active,.lab-nav a:hover{color:var(--text);background:#1a222d}
+    .eyebrow{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
+    h1{margin:9px 0 7px;font-size:clamp(25px,4vw,36px);letter-spacing:-.045em;font-weight:650}
+    .lead{max-width:720px;color:var(--soft);font-size:14px;line-height:1.55;margin:0}
+    .controls{max-width:1220px;margin:0 auto;padding:0 28px 20px;display:grid;gap:13px}
+    .control-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .label{width:142px;color:var(--muted);font-size:11px}
+    .choice,.replay{min-height:35px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:transparent;color:var(--soft);font-size:12px;cursor:pointer}
+    .choice:hover,.replay:hover{border-color:#5a6b80;color:var(--text)}.choice.active{border-color:#3e8bca;background:#172b3d;color:#d4ebff}
+    .replay{border-color:#3c7ba8;background:#16314a;color:#d5ecff}
+    .stage-wrap{max-width:1220px;margin:0 auto;padding:0 28px 22px}
+    .stage{height:540px;position:relative;overflow:hidden;border:1px solid #2a3340;border-radius:15px;background:#0d1118;box-shadow:0 28px 90px rgba(0,0,0,.32)}
+    .app-preview{position:absolute;inset:0;display:grid;grid-template-columns:212px minmax(0,1fr);transition:opacity .28s}
+    .side{background:#10151d;border-right:1px solid var(--line);padding:24px 14px;display:flex;flex-direction:column;gap:24px}
+    .mark{width:32px;height:32px;border-radius:10px;background:linear-gradient(145deg,#2c9bdc,#1c78b4);display:grid;place-items:center;color:#fff}
+    .side-lines{display:grid;gap:15px}.line{height:8px;border-radius:9px;background:#232c38;width:75%}.line.short{width:52%}.line.selected{background:#294663;width:85%}
+    .main{min-width:0}.topbar{height:64px;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;align-items:center;padding:0 28px}.topbar-title{width:120px;height:10px;border-radius:8px;background:#293340}.avatar{width:34px;height:34px;border-radius:50%;background:#24364a;border:1px solid #425267}
+    .page{padding:34px 42px}.title-line{width:210px;height:24px;border-radius:7px;background:#303b49;margin-bottom:27px}.task-lines{border-top:1px solid #28313d}.task-skeleton{height:64px;border-bottom:1px solid #252e39;display:flex;align-items:center;gap:12px}.circle{width:18px;height:18px;border:1px solid #465465;border-radius:50%;flex:none}.task-copy{flex:1;display:grid;gap:8px}.task-copy span{display:block;width:40%;height:8px;border-radius:7px;background:#293441}.task-copy span.sub{width:22%;height:6px;background:#202936}.date-line{width:45px;height:7px;border-radius:6px;background:#222d39}
+    .loaded-state{position:absolute;inset:0;padding:34px 42px;opacity:0;pointer-events:none;transition:opacity .25s}.loaded-state.visible{opacity:1;pointer-events:auto}
+    .loaded-state h2{margin:0 0 26px;font-size:26px;letter-spacing:-.04em}.loaded-rows{border-top:1px solid var(--line)}.loaded-row{min-height:64px;border-bottom:1px solid #252e39;display:flex;align-items:center;gap:13px}.loaded-check{width:18px;height:18px;border:1.5px solid #657285;border-radius:50%}.loaded-title{font-size:13px;color:#e4e9f0}.loaded-meta{font-size:11px;color:#8490a0;margin-top:5px}.loaded-date{margin-left:auto;font-size:11px;color:#7f8b9b}
+    .overlay{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:16px;background:rgba(9,12,17,.98);opacity:0;pointer-events:none;transition:opacity .2s}
+    .overlay.visible{opacity:1;pointer-events:auto}
+    .loader-caption{font-size:11px;color:#7f8c9c;letter-spacing:.01em}
+    .spinner{width:42px;height:42px;border-radius:50%;border:2px solid #27313e;border-top-color:#6db7f0;animation:spin .85s linear infinite}
+    @keyframes spin{to{transform:rotate(360deg)}}
+    .three-dots{height:42px;display:flex;align-items:center;justify-content:center;gap:8px}
+    .three-dots span{width:8px;height:8px;border-radius:50%;background:#79c5f5;opacity:.38;animation:three-dot-pulse .9s ease-in-out infinite}
+    .three-dots span:nth-child(2){animation-delay:.14s}.three-dots span:nth-child(3){animation-delay:.28s}
+    @keyframes three-dot-pulse{0%,80%,100%{opacity:.34;transform:scale(.72)}40%{opacity:1;transform:scale(1.16)}}
+    .micro-mark{position:relative;width:64px;height:64px;display:grid;place-items:center}
+    .micro-center{width:14px;height:14px;border-radius:50%;background:#66b8ed;box-shadow:0 0 20px rgba(90,177,236,.36)}
+    .orbit{position:absolute;inset:3px;border:1px solid rgba(93,169,224,.2);border-radius:50%;animation:orbit 2.4s cubic-bezier(.45,.05,.55,.95) infinite}
+    .orbit:before{content:"";position:absolute;left:8px;top:3px;width:7px;height:7px;border-radius:50%;background:#62b7ee;box-shadow:0 0 12px rgba(98,183,238,.5)}
+    .orbit.second{inset:12px;border-color:rgba(72,134,189,.25);animation:orbit 1.7s linear infinite reverse}
+    .orbit.second:before{left:5px;top:0;width:5px;height:5px;background:#8acafa}
+    @keyframes orbit{to{transform:rotate(360deg)}}
+    .instant-message{position:absolute;right:17px;bottom:15px;padding:7px 10px;border:1px solid #2a3948;border-radius:8px;background:#121b25;color:#a6d7f7;font-size:10px;opacity:0;transform:translateY(4px);transition:all .2s}
+    .instant-message.show{opacity:1;transform:none}
+    .details{max-width:1220px;margin:0 auto;padding:0 28px 60px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+    .detail{padding:16px;border:1px solid var(--line);border-radius:11px;background:#121821}
+    .detail strong{font-size:12px;display:block;margin-bottom:7px}.detail p{font-size:11px;color:var(--muted);line-height:1.5;margin:0}
+    .source-row{max-width:1220px;margin:0 auto;padding:0 28px 52px;display:flex;gap:15px;flex-wrap:wrap}.source-row a{font-size:11px;color:#8abde5;text-decoration:none}.source-row a:hover{text-decoration:underline}
+    .motion-note{font-size:10px;color:#6e7c8e}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+    @media(max-width:760px){.lab-header,.controls{padding-left:17px;padding-right:17px}.control-row .label{width:100%;margin-bottom:2px}.stage-wrap{padding:0 12px 18px}.stage{height:500px}.app-preview{grid-template-columns:56px minmax(0,1fr)}.side{padding:18px 8px;align-items:center}.side-lines{width:100%;justify-items:center}.side-lines .line{width:20px!important}.side-lines .line.short{display:none}.topbar{padding:0 14px}.page,.loaded-state{padding:25px 17px}.details{padding-left:12px;padding-right:12px;grid-template-columns:1fr}.source-row{padding-left:17px;padding-right:17px}}
+  </style>
+</head>
+<body>
+  <header class="lab-header">
+    <nav class="lab-nav">
+      <a href="workspace-motion-concepts.html">Пространства</a>
+      <a class="active" href="loading-concepts.html">Загрузка</a>
+      <a href="login-transition-concepts.html">Переход к логотипу</a>
+      <a href="palette-concepts.html">Цветовые системы</a>
+          <a href="swipe-fill-diagnostics.html">Слайдер</a>
+    </nav>
+    <div class="eyebrow">Design research · loading patterns</div>
+    <h1>Загрузка приложения</h1>
+    <p class="lead">Для главного экрана — Skeleton. Для первого входа — Spinner или три точки. Выбери вариант и запусти демонстрацию; задержка в ней условная.</p>
+  </header>
+
+  <section class="controls">
+    <div class="control-row">
+      <span class="label">Паттерн загрузки</span>
+      <button class="choice" data-kind="instant">Без заставки</button>
+      <button class="choice active" data-kind="skeleton">Skeleton</button>
+      <button class="choice" data-kind="spinner">Spinner</button>
+      <button class="choice" data-kind="dots">Three dots</button>
+      <button class="choice" data-kind="motion">Micro motion</button>
+      <button class="replay" id="replay">Симулировать 2,5 секунды</button>
+      <span class="motion-note" id="motionNote">Сначала показываем структуру будущего экрана.</span>
+    </div>
+  </section>
+
+  <div class="stage-wrap">
+    <section class="stage" aria-label="Предпросмотр загрузки">
+      <div class="app-preview" id="skeletonApp">
+        <aside class="side">
+          <div class="mark">✓</div>
+          <div class="side-lines">
+            <div class="line selected"></div><div class="line"></div><div class="line short"></div><div class="line"></div>
+          </div>
+        </aside>
+        <main class="main">
+          <div class="topbar"><div class="topbar-title"></div><div class="avatar"></div></div>
+          <div class="page">
+            <div class="title-line"></div>
+            <div class="task-lines">
+              <div class="task-skeleton"><span class="circle"></span><div class="task-copy"><span></span><span class="sub"></span></div><span class="date-line"></span></div>
+              <div class="task-skeleton"><span class="circle"></span><div class="task-copy"><span style="width:51%"></span><span class="sub" style="width:25%"></span></div><span class="date-line"></span></div>
+              <div class="task-skeleton"><span class="circle"></span><div class="task-copy"><span style="width:36%"></span><span class="sub" style="width:19%"></span></div><span class="date-line"></span></div>
+              <div class="task-skeleton"><span class="circle"></span><div class="task-copy"><span style="width:47%"></span><span class="sub" style="width:21%"></span></div><span class="date-line"></span></div>
+            </div>
+          </div>
+        </main>
+      </div>
+      <div class="loaded-state" id="loadedState">
+        <h2>Задачи</h2>
+        <div class="loaded-rows">
+          <div class="loaded-row"><span class="loaded-check"></span><div><div class="loaded-title">Подготовить релиз</div><div class="loaded-meta">Разработка · Высокий приоритет</div></div><span class="loaded-date">Сегодня</span></div>
+          <div class="loaded-row"><span class="loaded-check"></span><div><div class="loaded-title">Согласовать API-контракт</div><div class="loaded-meta">Аналитика</div></div><span class="loaded-date">Завтра</span></div>
+          <div class="loaded-row"><span class="loaded-check"></span><div><div class="loaded-title">Проверить интеграцию</div><div class="loaded-meta">Backend</div></div><span class="loaded-date">Четверг</span></div>
+          <div class="loaded-row"><span class="loaded-check"></span><div><div class="loaded-title">Обновить документацию</div><div class="loaded-meta">Проект</div></div><span class="loaded-date">Пятница</span></div>
+        </div>
+      </div>
+      <div class="overlay" id="spinnerOverlay">
+        <div class="spinner"></div>
+        <div class="loader-caption">Загружаем рабочее пространство</div>
+      </div>
+      <div class="overlay" id="dotsOverlay">
+        <div class="three-dots" aria-label="Загрузка"><span></span><span></span><span></span></div>
+      </div>
+      <div class="overlay visible" id="motionOverlay">
+        <div class="micro-mark"><span class="micro-center"></span><span class="orbit"></span><span class="orbit second"></span></div>
+        <div class="loader-caption">Подготавливаем пространство</div>
+      </div>
+      <div class="instant-message" id="instantMessage">Содержимое показано без заставки</div>
+    </section>
+  </div>
+
+  <section class="details">
+    <article class="detail"><strong>Без заставки</strong><p>Если /auth/me и /workspaces отвечают быстро, интерфейс появляется сразу. Не мелькает промежуточный экран и не создаёт лишнего ожидания.</p></article>
+    <article class="detail"><strong>Skeleton</strong><p>Показывает форму будущего экрана. Лучше подходит для полной загрузки приложения, когда ожидание заметно и структура уже известна.</p></article>
+    <article class="detail"><strong>Spinner / Micro motion</strong><p>Один индикатор сообщает, что работа идёт; micro motion добавляет фирменный характер. Их не стоит показывать вместо контента, если пользователь ждёт загрузку всего экрана.</p></article>
+  </section>
+
+  <section class="source-row">
+    <a href="https://www.nngroup.com/articles/skeleton-screens/" target="_blank" rel="noreferrer">NN/g · Skeleton Screens 101</a>
+    <a href="https://lottiefiles.com/free-animations/loading" target="_blank" rel="noreferrer">LottieFiles · Loading gallery</a>
+    <a href="https://loading.io/" target="_blank" rel="noreferrer">Loading.io · CSS/SVG patterns</a>
+    <a href="https://rive.app/docs/editor/state-machine/state-machine" target="_blank" rel="noreferrer">Rive · State machines</a>
+    <a href="https://help.lottiefiles.com/animation-licensing-basics-" target="_blank" rel="noreferrer">Lottie Simple License</a>
+    <a href="https://lottiefiles.com/free-animation/loading-animation-dots-ZvLJFOwSEs" target="_blank" rel="noreferrer">Lottie · Minimal dots (1.7 KB)</a>
+    <a href="https://lottiefiles.com/free-animation/3d-orbit-dots-loader-yrtM5pRcoD" target="_blank" rel="noreferrer">Lottie · 3D orbit (7.5 KB dotLottie)</a>
+    <a href="https://lottiefiles.com/free-animation/five-dots-pulse-loader-syYQq0ABYR" target="_blank" rel="noreferrer">Lottie · Five dots pulse (0.93 KB)</a>
+    <a href="https://lottiefiles.com/free-animation/three-dots-pulse-loader-XySNzY6vhr" target="_blank" rel="noreferrer">Lottie · Three dots pulse (0.73 KB)</a>
+  </section>
+
+  <script>
+    let kind='skeleton',running=false,timer=null;
+    const app=document.getElementById('skeletonApp');
+    const loaded=document.getElementById('loadedState');
+    const spinner=document.getElementById('spinnerOverlay');
+    const dotsOverlay=document.getElementById('dotsOverlay');
+    const motion=document.getElementById('motionOverlay');
+    const instant=document.getElementById('instantMessage');
+    const note=document.getElementById('motionNote');
+    const copy={
+      instant:'Не показываем промежуточный экран — короткая загрузка не должна мигать.',
+      skeleton:'Сначала показываем структуру будущего экрана.',
+      spinner:'Кольцевой индикатор для первого входа.',
+      dots:'Три точки пульсируют по очереди. Минимальный вариант для первого входа.',
+      motion:'Компактная micro-animation. Это авторский placeholder для сравнения, не выбранный Lottie/Rive-ассет.'
+    };
+    function clear(){
+      window.clearTimeout(timer);running=false;
+      app.style.opacity='1';loaded.classList.remove('visible');
+      spinner.classList.remove('visible');dotsOverlay.classList.remove('visible');motion.classList.remove('visible');instant.classList.remove('show');
+    }
+    function render(){
+      clear();note.textContent=copy[kind];
+      if(kind==='instant'){
+        app.style.opacity='0';loaded.classList.add('visible');instant.classList.add('show');
+      }else if(kind==='skeleton'){
+        app.style.opacity='1';
+      }else if(kind==='spinner'){
+        app.style.opacity='0';spinner.classList.add('visible');
+      }else if(kind==='dots'){
+        app.style.opacity='0';dotsOverlay.classList.add('visible');
+      }else{
+        app.style.opacity='0';motion.classList.add('visible');
+      }
+    }
+    function simulate(){
+      if(running)return;
+      clear();running=true;
+      note.textContent='Идёт демонстрационная загрузка…';
+      if(kind==='instant'){
+        app.style.opacity='0';
+      }else if(kind==='skeleton'){
+        app.style.opacity='1';
+      }else if(kind==='spinner'){
+        app.style.opacity='0';spinner.classList.add('visible');
+      }else if(kind==='dots'){
+        app.style.opacity='0';dotsOverlay.classList.add('visible');
+      }else{
+        app.style.opacity='0';motion.classList.add('visible');
+      }
+      timer=window.setTimeout(()=>{
+        clear();loaded.classList.add('visible');
+        note.textContent='Загрузка завершена.';
+      },2500);
+    }
+    document.querySelectorAll('[data-kind]').forEach(button=>button.addEventListener('click',()=>{
+      kind=button.dataset.kind;
+      document.querySelectorAll('[data-kind]').forEach(x=>x.classList.toggle('active',x===button));
+      render();
+    }));
+    document.getElementById('replay').addEventListener('click',simulate);
+    render();
+  </script>
+</body>
+</html>
