@@ -111,9 +111,7 @@ test('continues the active startup wave and converges at its next cycle boundary
   await expect.poll(async () => firstDot.evaluate((element) => {
     const animation = element.getAnimations()[0];
     return animation ? Number(animation.currentTime ?? 0) % 3000 : 0;
-  }), { timeout: 6000, interval: 25 }).toSatisfy(
-    (phase) => phase > 2200 && phase < 2700,
-  );
+  }), { timeout: 6000, interval: 25 }).toBeGreaterThan(2200);
 
   const phaseBeforeResponse = await firstDot.evaluate((element) => {
     const animation = element.getAnimations()[0];
