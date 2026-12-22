@@ -395,7 +395,7 @@ textarea:focus-visible, [tabindex="-1"]:focus-visible {
   .telegram-swipe { height: 66px; }
   .telegram-swipe-thumb { width: 54px; height: 54px; }
   .telegram-swipe-label { font-size: 14px; }
-  .telegram-swipe-label { inset-right: 64px; inset-left: 72px; }
+  .telegram-swipe-label { right: 64px; left: 72px; }
 }
 
 .loading-screen { background: var(--canvas); }
