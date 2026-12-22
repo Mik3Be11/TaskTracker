@@ -37,7 +37,7 @@ describe('TaskTracker interface primitives', () => {
     expect(screen.getByText(/переместите круг слева направо/i)).toBeInTheDocument();
     expect(screen.getByTestId('icon-telegram')).toBeInTheDocument();
     expect(screen.queryByText(/tasktracker/i)).not.toBeInTheDocument();
-    expect(screen.getByRole('heading', { name: 'Вход через Telegram' })).not.toBeVisible();
+    expect(screen.getByRole('heading', { name: 'Вход через Telegram' })).toHaveClass('sr-only');
   });
 
   it('shows the success state when the swipe is completed with the keyboard', () => {
