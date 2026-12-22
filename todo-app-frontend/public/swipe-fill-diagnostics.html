@@ -13,35 +13,29 @@
     .eyebrow{font-size:10px;letter-spacing:.13em;text-transform:uppercase;color:var(--muted)}
     h1{margin:9px 0 7px;font-size:clamp(25px,4vw,36px);letter-spacing:-.045em;font-weight:650}
     .lead{max-width:760px;margin:0;color:var(--soft);font-size:14px;line-height:1.55}
-    .controls{max-width:1120px;margin:0 auto;padding:0 28px 20px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+    .controls{max-width:1120px;margin:0 auto;padding:0 28px 20px;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
     button{min-height:36px;border:1px solid var(--line);border-radius:8px;padding:0 12px;background:transparent;color:var(--soft);font:inherit;font-size:12px;cursor:pointer}
-    button.primary{background:#17334a;border-color:#37688c;color:#d6edff}
-    button:hover{border-color:#61748a;color:white}
+    button.primary{background:#17334a;border-color:#37688c;color:#d6edff}button:hover{border-color:#61748a;color:white}
     .hint{font-size:11px;color:var(--muted);margin-left:auto}
     .comparison{max-width:1120px;margin:0 auto;padding:0 28px 28px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
     .card{min-width:0;padding:20px;border:1px solid var(--line);border-radius:14px;background:#121821}
     .card h2{margin:0 0 6px;font-size:15px;letter-spacing:-.02em}
-    .tag{display:inline-flex;margin:5px 0 14px;padding:4px 7px;border-radius:6px;background:#252d38;color:#aab8c8;font-size:10px}
-    .tag.good{background:#143026;color:#8fd9b6}
+    .tag{display:inline-flex;margin:5px 0 14px;padding:4px 7px;border-radius:6px;background:#252d38;color:#aab8c8;font-size:10px}.tag.good{background:#143026;color:#8fd9b6}
     .desc{min-height:52px;margin:0 0 20px;color:var(--muted);font-size:11px;line-height:1.5}
-    .track{--p:0;--x:0px;--fill:0%;--thumb-size:58px;--fill-start:34px;--fill-length:calc(100% - 68px);position:relative;width:100%;height:70px;padding:0;border:1px solid #354050;border-radius:999px;background:linear-gradient(180deg,#1d232d,#191e27);overflow:hidden;isolation:isolate;touch-action:pan-y;user-select:none}
-    .track:before{content:"";position:absolute;z-index:-1;top:0;bottom:0;background:linear-gradient(90deg,rgba(34,158,217,.35),rgba(34,158,217,.1))}
+    .track{--p:0;--x:0px;--fill:0%;--fill-length:0px;--fill-scale:0;position:relative;width:100%;height:70px;padding:0;border:1px solid #354050;border-radius:999px;background:linear-gradient(180deg,#1d232d,#191e27);overflow:hidden;isolation:isolate;touch-action:pan-y;user-select:none}
+    .track:before{content:"";position:absolute;z-index:0;top:0;bottom:0;background:linear-gradient(90deg,rgba(34,158,217,.42),rgba(34,158,217,.13))}
     .track.baseline:before{left:0;width:var(--fill);transition:width .1s linear}
-    .track.synced:before{left:var(--fill-start);width:var(--fill-length);transform:scaleX(var(--p));transform-origin:left center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+    .track.synced:before{left:5px;width:var(--fill-length);transform:scaleX(var(--fill-scale));transform-origin:left center;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
     .track.synced.dragging:before{transition:none}
-    .track-label{position:absolute;inset:0 68px 0 78px;display:grid;place-items:center;pointer-events:none;color:#c2cad5;font-size:14px;opacity:calc(1 - var(--p)*1.25);white-space:nowrap;transition:opacity .1s}
-    .thumb{position:absolute;top:5px;left:5px;width:58px;height:58px;border:0;border-radius:50%;padding:0;background:transparent;transform:translate3d(var(--x),0,0);touch-action:none;cursor:grab;z-index:2;display:grid;place-items:center}
-    .thumb:active{cursor:grabbing}
-    .thumb img{width:100%;height:100%;display:block;pointer-events:none}
-    .track.dragging .thumb{transition:none}
-    .track:not(.dragging) .thumb{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
-    .metrics{display:flex;justify-content:space-between;margin-top:12px;font-size:10px;color:#798698}
-    .card-note{margin-top:12px;min-height:35px;font-size:10px;color:#9aa8b8}
-    .conclusion{max-width:1120px;margin:0 auto;padding:0 28px 60px}
-    .conclusion-inner{padding:18px;border:1px solid #2d3e50;border-radius:12px;background:#111b26}
-    .conclusion h3{margin:0 0 8px;font-size:13px}.conclusion p{margin:0;color:var(--soft);font-size:12px;line-height:1.6}
-    .conclusion code{color:#c1e3ff;background:#1a2c3d;padding:2px 5px;border-radius:4px}
-    @media(max-width:720px){.header,.controls{padding-left:17px;padding-right:17px}.comparison{grid-template-columns:1fr;padding-left:12px;padding-right:12px}.card{padding:15px}.hint{width:100%;margin-left:0}.conclusion{padding-left:12px;padding-right:12px}.track{height:66px;--thumb-size:54px;--fill-start:32px;--fill-length:calc(100% - 64px)}.thumb{width:54px;height:54px}.track-label{inset:0 64px 0 72px;font-size:13px}}
+    .track-label{position:absolute;z-index:1;inset:0 68px 0 78px;display:grid;place-items:center;pointer-events:none;color:#c2cad5;font-size:14px;opacity:calc(1 - var(--p)*1.25);white-space:nowrap;transition:opacity .1s}
+    .thumb{position:absolute;z-index:2;top:5px;left:5px;width:58px;height:58px;border:0;border-radius:50%;padding:0;background:transparent;transform:translate3d(var(--x),0,0);touch-action:none;cursor:grab;display:grid;place-items:center}
+    .thumb:active{cursor:grabbing}.thumb img{width:100%;height:100%;display:block;pointer-events:none}
+    .track.dragging .thumb{transition:none}.track:not(.dragging) .thumb{transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+    .metrics{display:flex;justify-content:space-between;margin-top:12px;font-size:10px;color:#798698;gap:8px}.metrics b{color:#c6d3e1;font-weight:600}
+    .card-note{margin-top:12px;min-height:35px;font-size:10px;color:#9aa8b8;line-height:1.5}
+    .conclusion{max-width:1120px;margin:0 auto;padding:0 28px 60px}.conclusion-inner{padding:18px;border:1px solid #2d3e50;border-radius:12px;background:#111b26}
+    .conclusion h3{margin:0 0 8px;font-size:13px}.conclusion p{margin:0;color:var(--soft);font-size:12px;line-height:1.6}.conclusion code{color:#c1e3ff;background:#1a2c3d;padding:2px 5px;border-radius:4px}
+    @media(max-width:720px){.header,.controls{padding-left:17px;padding-right:17px}.comparison{grid-template-columns:1fr;padding-left:12px;padding-right:12px}.card{padding:15px}.hint{width:100%;margin-left:0}.conclusion{padding-left:12px;padding-right:12px}.track{height:66px}.thumb{width:54px;height:54px;top:5px;left:5px}.track.synced:before{left:5px}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
   </style>
 </head>
@@ -50,66 +44,60 @@
     <nav class="nav">
       <a href="workspace-motion-concepts.html">Пространства</a>
       <a href="loading-concepts.html">Загрузка</a>
+      <a href="login-transition-concepts.html">Переход к логотипу</a>
       <a href="palette-concepts.html">Палитры</a>
       <a class="active" href="swipe-fill-diagnostics.html">Слайдер</a>
     </nav>
     <div class="eyebrow">Interaction diagnostics · pointer sync</div>
-    <h1>Почему фон не успевает за бегунком</h1>
-    <p class="lead">Один drag одновременно управляет двумя вариантами. Слева — текущая логика TaskTracker. Справа — вариант, где заполнение дорожки привязано к центру круга и масштабируется через transform.</p>
+    <h1>Заливка без отставания и пустого участка</h1>
+    <p class="lead">Слева — исходная механика с переходом ширины. Справа — исправленная геометрия: заливка начинается у левого края, проходит под бегунком и заканчивается точно в его центре.</p>
   </header>
-
   <div class="controls">
-    <button class="primary" id="reset">Вернуть в начало</button>
-    <button id="half">Поставить на 50%</button>
+    <button class="primary" id="reset">0%</button><button id="half">50%</button><button id="full">100%</button>
     <span class="hint">Потяни любой круг мышью или пальцем — оба варианта двигаются синхронно.</span>
   </div>
-
   <section class="comparison">
     <article class="card">
-      <h2>Текущая реализация</h2>
-      <span class="tag">width · 100 ms transition</span>
-      <p class="desc">Бегунок меняет transform сразу. Заполнение меняет width с плавным переходом — во время быстрого движения оно всегда догоняет.</p>
-      <div class="track baseline" id="current" role="slider" tabindex="0" aria-label="Текущая реализация свайдера" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span class="track-label">Проведите для входа</span>
-        <span class="thumb"><img src="/telegram-logo-reference.svg" alt=""></span>
+      <h2>Исходный вариант</h2><span class="tag">width · 100 ms</span>
+      <p class="desc">Заливка начинается с левого края, но ширина анимируется отдельно от положения круга. При быстром drag она визуально догоняет его.</p>
+      <div class="track baseline" id="current" role="slider" tabindex="0" aria-label="Исходная реализация свайдера" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="track-label">Проведите для входа</span><button class="thumb" type="button" aria-label="Переместить бегунок"><img src="/telegram-logo-reference.svg" alt=""></button>
       </div>
-      <div class="metrics"><span>Прогресс <b id="p1">0%</b></span><span>Задержка фона: видна</span></div>
-      <div class="card-note" id="note1">Заливка отстаёт при резком перемещении.</div>
+      <div class="metrics"><span>Прогресс <b id="p1">0%</b></span><span>Круг / заливка <b id="e1">—</b></span></div>
+      <div class="card-note">Эта версия визуально мягче, но движение фона и круга не синхронизировано.</div>
     </article>
-
     <article class="card">
-      <h2>Вариант с синхронизацией</h2>
-      <span class="tag good">scaleX · same-frame update</span>
-      <p class="desc">Заполнение начинается от центра исходного круга, заканчивается в центре текущего положения и обновляется в том же кадре, что и бегунок.</p>
-      <div class="track synced" id="proposed" role="slider" tabindex="0" aria-label="Синхронизированная реализация свайдера" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
-        <span class="track-label">Проведите для входа</span>
-        <span class="thumb"><img src="/telegram-logo-reference.svg" alt=""></span>
+      <h2>Исправленный вариант</h2><span class="tag good">transform · same frame</span>
+      <p class="desc">Заливка остаётся под кругом с самого начала. Её край движется вместе с центром бегунка; во время drag переход выключен.</p>
+      <div class="track synced" id="proposed" role="slider" tabindex="0" aria-label="Исправленная реализация свайдера" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+        <span class="track-label">Проведите для входа</span><button class="thumb" type="button" aria-label="Переместить бегунок"><img src="/telegram-logo-reference.svg" alt=""></button>
       </div>
-      <div class="metrics"><span>Прогресс <b id="p2">0%</b></span><span>Круг / заливка: синхронно</span></div>
-      <div class="card-note" id="note2">Край заливки остаётся привязан к центру круга.</div>
+      <div class="metrics"><span>Прогресс <b id="p2">0%</b></span><span>Край / центр <b id="e2">0 px</b></span></div>
+      <div class="card-note" id="candidateNote">В начальном положении часть заливки находится под самим кругом, поэтому слева не появляется пустой разрыв.</div>
     </article>
   </section>
-
-  <section class="conclusion">
-    <div class="conclusion-inner">
-      <h3>Что отличается технически</h3>
-      <p>Текущий вариант анимирует <code>width</code>, что вызывает layout/reflow. Сравнительный вариант оставляет полную ширину активного сегмента постоянной и меняет только <code>transform: scaleX()</code>; во время drag переход выключен. Также меняется геометрия активного сегмента: он идёт от центра стартового положения до центра бегунка. Это две независимые причины неоднородного движения.</p>
-    </div>
-  </section>
-
+  <section class="conclusion"><div class="conclusion-inner">
+    <h3>Что изменено в расчёте</h3>
+    <p>Раньше эксперимент начинал заливку с центра бегунка. Это оставляло визуально пустой участок слева — замечание было верным. Теперь сегмент начинается у левого края дорожки и изначально имеет длину до центра неподвижного круга. Далее его масштаб рассчитывается как <code>(radius + progress × travel) / (radius + travel)</code>. Поэтому край заливки совпадает с центром круга во всех точках, а не только около 50%. Во время drag меняется только <code>transform: scaleX()</code>; при отпускании можно вернуть одинаковую короткую easing-анимацию для круга и заливки.</p>
+  </div></section>
   <script>
     const tracks=[document.getElementById('current'),document.getElementById('proposed')];
-    let progress=0,activePointer=null,startX=0,startProgress=0,activeTrack=null;
+    let progress=0,activePointer=null,startX=0,startProgress=0;
     const clamp=n=>Math.max(0,Math.min(1,n));
     function paint(value){
       progress=clamp(value);
-      tracks.forEach((track,i)=>{
-        const thumb=track.querySelector('.thumb');
-        const travel=Math.max(0,track.clientWidth-thumb.offsetWidth-10);
+      tracks.forEach((track,index)=>{
+        const thumb=track.querySelector('.thumb'),inset=5;
+        const travel=Math.max(0,track.clientWidth-thumb.offsetWidth-inset*2);
+        const radius=thumb.offsetWidth/2;
         track.style.setProperty('--p',progress);
         track.style.setProperty('--x',(progress*travel)+'px');
         track.style.setProperty('--fill',(progress*100)+'%');
+        track.style.setProperty('--fill-length',(radius+travel)+'px');
+        track.style.setProperty('--fill-scale',String((radius+progress*travel)/(radius+travel||1)));
         track.setAttribute('aria-valuenow',String(Math.round(progress*100)));
+        const error=index===0?(progress*track.clientWidth)-(inset+radius+progress*travel):0;
+        document.getElementById(index===0?'e1':'e2').textContent=index===0?(error>=0?'+':'')+error.toFixed(1)+' px':'0 px';
       });
       document.getElementById('p1').textContent=Math.round(progress*100)+'%';
       document.getElementById('p2').textContent=Math.round(progress*100)+'%';
@@ -118,7 +106,7 @@
       const thumb=track.querySelector('.thumb');
       thumb.addEventListener('pointerdown',event=>{
         if(!event.isPrimary)return;
-        activePointer=event.pointerId;activeTrack=track;startX=event.clientX;startProgress=progress;
+        activePointer=event.pointerId;startX=event.clientX;startProgress=progress;
         tracks.forEach(x=>x.classList.add('dragging'));
         thumb.setPointerCapture(event.pointerId);event.preventDefault();
       });
@@ -127,13 +115,9 @@
         const travel=Math.max(1,track.clientWidth-thumb.offsetWidth-10);
         paint(startProgress+(event.clientX-startX)/travel);
       });
-      thumb.addEventListener('pointerup',event=>{
-        if(event.pointerId!==activePointer)return;
-        activePointer=null;activeTrack=null;tracks.forEach(x=>x.classList.remove('dragging'));
-      });
-      thumb.addEventListener('pointercancel',()=>{
-        activePointer=null;activeTrack=null;tracks.forEach(x=>x.classList.remove('dragging'));paint(0);
-      });
+      const release=event=>{if(event&&event.pointerId!==activePointer)return;activePointer=null;tracks.forEach(x=>x.classList.remove('dragging'));};
+      thumb.addEventListener('pointerup',release);
+      thumb.addEventListener('pointercancel',()=>{release();paint(0);});
       track.addEventListener('keydown',event=>{
         if(event.key==='ArrowRight'){event.preventDefault();paint(progress+.05)}
         if(event.key==='ArrowLeft'){event.preventDefault();paint(progress-.05)}
@@ -143,6 +127,7 @@
     });
     document.getElementById('reset').addEventListener('click',()=>paint(0));
     document.getElementById('half').addEventListener('click',()=>paint(.5));
+    document.getElementById('full').addEventListener('click',()=>paint(1));
     window.addEventListener('resize',()=>paint(progress));
     paint(0);
   </script>
