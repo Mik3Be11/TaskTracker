@@ -107,16 +107,63 @@ test('login screen stays centered and usable on common viewport sizes', async ({
     await page.setViewportSize(viewport);
     const dimensions = await page.evaluate(() => {
       const control = document.querySelector('.telegram-swipe').getBoundingClientRect();
+      const overflowingElements = Array.from(document.querySelectorAll('body *'))
+        .map((element) => {
+          const rect = element.getBoundingClientRect();
+          const style = window.getComputedStyle(element);
+          return {
+            tag: element.tagName.toLowerCase(),
+            className: typeof element.className === 'string' ? element.className : '',
+            x: Math.round(rect.x * 10) / 10,
+            width: Math.round(rect.width * 10) / 10,
+            right: Math.round(rect.right * 10) / 10,
+            minWidth: style.minWidth,
+            cssWidth: style.width,
+            maxWidth: style.maxWidth,
+            display: style.display,
+            position: style.position,
+            overflowX: style.overflowX,
+            gridTemplateColumns: style.gridTemplateColumns,
+            padding: style.padding,
+          };
+        })
+        .filter((element) => element.right > window.innerWidth + 1)
+        .sort((left, right) => right.right - left.right)
+        .slice(0, 20);
+
       return {
         viewport: document.documentElement.clientWidth,
         content: document.documentElement.scrollWidth,
-        centerDelta: Math.abs(control.x + control.width / 2 - window.innerWidth / 2),
+        body: {
+          width: document.body.getBoundingClientRect().width,
+          scrollWidth: document.body.scrollWidth,
+          cssWidth: getComputedStyle(document.body).width,
+        },
+        root: {
+          width: document.getElementById('root').getBoundingClientRect().width,
+          scrollWidth: document.getElementById('root').scrollWidth,
+        },
+        stage: {
+          width: document.querySelector('.login-screen').getBoundingClientRect().width,
+          scrollWidth: document.querySelector('.login-screen').scrollWidth,
+          grid: getComputedStyle(document.querySelector('.login-screen')).gridTemplateColumns,
+        },
+        control: {
+          x: control.x,
+          width: control.width,
+          centerDelta: Math.abs(control.x + control.width / 2 - window.innerWidth / 2),
+        },
+        overflowingElements,
       };
     });
 
+    if (viewport.width === 390) {
+      console.log('MOBILE_OVERFLOW_DIAGNOSTICS ' + JSON.stringify(dimensions));
+    }
+
     expect(dimensions.content, `Horizontal overflow at ${viewport.width}px`)
       .toBeLessThanOrEqual(dimensions.viewport + 1);
-    expect(dimensions.centerDelta, `Control is off-center at ${viewport.width}px`)
+    expect(dimensions.control.centerDelta, `Control is off-center at ${viewport.width}px`)
       .toBeLessThanOrEqual(1);
   }
 });
