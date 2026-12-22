@@ -81,9 +81,21 @@ test('login swipe has visible keyboard focus', async ({ page }) => {
 test('partial swipe resets and completed swipe starts the server-side OIDC redirect', async ({ page }) => {
   await openLoginPage(page);
 
+  let resolveSuccessState;
+  const successStatePromise = new Promise((resolve) => {
+    resolveSuccessState = resolve;
+  });
+
   await page.route('**/api/auth/telegram/login', async (route) => {
-    // Keep the mock response pending briefly so the in-flight success state can be inspected.
-    await new Promise((resolve) => setTimeout(resolve, 350));
+    // Inspect the UI while navigation is paused, before the document changes.
+    const successState = await page.evaluate(() => ({
+      className: document.querySelector('.telegram-swipe')?.className ?? '',
+      label: document.querySelector('.telegram-swipe-label')?.textContent?.trim() ?? '',
+      logoOpacity: getComputedStyle(document.querySelector('.telegram-swipe-logo')).opacity,
+      checkOpacity: getComputedStyle(document.querySelector('.telegram-swipe-check')).opacity,
+    }));
+    resolveSuccessState(successState);
+
     await route.fulfill({
       status: 200,
       contentType: 'text/html',
@@ -127,12 +139,14 @@ test('partial swipe resets and completed swipe starts the server-side OIDC redir
   );
   await page.mouse.up();
 
-  await expect(control).toHaveClass(/is-success/);
-  await expect(page.locator('.telegram-swipe-label')).toHaveText('Готово');
-  await expect.poll(() => page.locator('.telegram-swipe-check').evaluate(
-    (element) => getComputedStyle(element).opacity,
-  )).toBe('1');
-
+  // Navigation starts immediately after the success state is committed.
+  // Read the transition from the intercepted request before the browser unloads the page.
   await page.waitForURL(/\/api\/auth\/telegram\/login$/, { timeout: 4000 });
+  const successState = await successStatePromise;
+
+  expect(successState.className).toContain('is-success');
+  expect(successState.label).toBe('Готово');
+  expect(successState.logoOpacity).toBe('0');
+  expect(successState.checkOpacity).toBe('1');
   await expect(page.getByText('Telegram authorization request received')).toBeVisible();
 });
