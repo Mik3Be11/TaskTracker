@@ -64,7 +64,7 @@
     function play(){
       reset();
       if(window.matchMedia('(prefers-reduced-motion: reduce)').matches){
-        center.style.opacity='0';destination.classList.add('landed');status.textContent='Логотип на месте';return;
+        dots.classList.add('converging');center.style.opacity='0';destination.classList.add('landed');status.textContent='Логотип на месте';return;
       }
       status.textContent='Подготавливаем сессию';
       later(()=>{
